@@ -1,7 +1,7 @@
 # 1. Next.js static export on GitHub Pages
 
 Date: 2026-11-08
-Status: accepted
+Status: accepted; hosting superseded by ADR 0005 (Cloudflare)
 
 ## Context
 

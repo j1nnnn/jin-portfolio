@@ -5,7 +5,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 ## Repo-specific rules (override any skill)
 
 - **This repo is public, so issues are public.** Write every issue for a public reader. Never include job-search framing, compensation, personal plans, internal employer names or exact security limits (spend caps, rate-limit numbers, model choices for the assistant). The private working copy of a spec lives outside the repo.
-- **The default branch is `master`.** Never push to it or merge into it unless Jin asks in chat. Deploys (`npm run deploy` → `gh-pages`) happen only on Jin's say-so.
+- **The default branch is `master`.** Never push to it or merge into it unless Jin asks in chat. Deploys (`npm run deploy` → Cloudflare, ADR 0005) happen only on Jin's say-so.
 
 ## Conventions
 

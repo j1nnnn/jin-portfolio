@@ -7,7 +7,7 @@
     "dev": "next dev -p 5181",
     "build": "next build",
     "guard": "node scripts/deploy-guard.mjs",
-    "deploy": "next build && node scripts/deploy-guard.mjs out --deploy && gh-pages -d out --dotfiles",
+    "deploy": "node scripts/deploy-cloudflare.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs"
@@ -28,7 +28,6 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.2.1",
-    "gh-pages": "^6.0.0",
     "jsdom": "^31.0.0",
     "typescript": "7.0.2",
     "vitest": "^5.1.0",
