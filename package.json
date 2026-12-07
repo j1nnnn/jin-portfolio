@@ -1,30 +1,35 @@
 {
   "name": "reactportfolio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homepage": "https://j1nnnn.github.io/reactportfolio/",
   "private": true,
-  "dependencies": {
-    "@emailjs/browser": "^3.11.0",
-    "@fortawesome/free-brands-svg-icons": "^6.4.0",
-    "@fortawesome/free-solid-svg-icons": "^6.4.0",
-    "@fortawesome/react-fontawesome": "^0.2.0",
-    "animate.css": "^4.1.1",
-    "firebase": "^10.4.0",
-    "framer-motion": "^12.38.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "sass": "^1.62.0"
-  },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "dev": "next dev -p 5181",
+    "build": "next build",
+    "guard": "node scripts/deploy-guard.mjs",
+    "deploy": "next build && node scripts/deploy-guard.mjs out --deploy && gh-pages -d out --dotfiles",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.7.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.2.1",
     "gh-pages": "^6.0.0",
-    "vite": "^5.4.21"
+    "jsdom": "^31.0.0",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.0"
   }
 }

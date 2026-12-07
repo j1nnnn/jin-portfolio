@@ -1,0 +1,287 @@
+.root {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-plex), system-ui, sans-serif;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 4vw, 48px);
+  pointer-events: none;
+}
+
+.back,
+.headerName {
+  pointer-events: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* Below 900px the site's bar folds into a Menu button at the top right, where this name sits; the
+   page's title already names the project. Wider screens keep it: the bar's pill is clear of it. */
+@media (max-width: 900px) {
+  .headerName {
+    display: none;
+  }
+}
+
+.back:hover {
+  border-color: var(--accent);
+}
+
+.facts {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 96px clamp(20px, 4vw, 48px) 48px;
+  display: grid;
+  gap: 56px;
+}
+
+.block {
+  display: grid;
+  gap: 18px;
+}
+
+.blockTitle {
+  margin: 0;
+  font-family: var(--font-archivo), sans-serif;
+  font-stretch: 112%;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 800;
+}
+
+.numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.number {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.number dd {
+  margin: 0;
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 800;
+  font-size: clamp(30px, 3.4vw, 44px);
+  color: var(--accent);
+  line-height: 1;
+}
+
+.number dt {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.built {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  max-width: 68ch;
+}
+
+.built li {
+  padding-left: 22px;
+  position: relative;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.built li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font-size: 14px;
+}
+
+.private {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  color: var(--muted);
+  max-width: 68ch;
+}
+
+.external {
+  justify-self: start;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Screens: a shot is a framed window in the project's theme; until it has an image it is a designed slot. */
+.shots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.shot {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.shotImage,
+.shotSlot {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  object-fit: cover;
+}
+
+.shotSlot {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 85% 110%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 4%, transparent) 14px 15px),
+    var(--panel);
+}
+
+.shotBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.shotBar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.shotBar i:first-child {
+  background: var(--accent);
+}
+
+.shotSoon {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.shotCaption {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ways {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px clamp(20px, 4vw, 48px) 120px;
+  display: grid;
+  gap: 48px;
+}
+
+.next {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.nextLink {
+  font-family: var(--font-archivo), sans-serif;
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: clamp(40px, 7vw, 96px);
+  line-height: 1;
+  text-decoration: none;
+  transition: letter-spacing 300ms ease;
+}
+
+.nextLink:hover {
+  letter-spacing: 0.02em;
+}
+
+/* shared hero pieces */
+.kicker {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.title {
+  margin: 10px 0 0;
+  font-family: var(--font-archivo), sans-serif;
+  font-stretch: 112%;
+  font-weight: 900;
+  font-size: clamp(44px, 6.4vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 20px 0 0;
+  max-width: 38ch;
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.5;
+  color: var(--muted);
+}
