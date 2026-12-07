@@ -19,3 +19,7 @@ The site is a static export (ADR 0001) on GitHub Pages at `j1nnnn.github.io/reac
 - Both hosts work from one codebase while the move happens. GitHub Pages serves `_headers` as a plain file, which does no harm.
 - The Cloudflare address goes in `CLOUDFLARE_SITE_URL` in `scripts/deploy-cloudflare.mjs`. A custom domain later means changing that address only.
 - Automatic deploys and per-PR previews would need the blocklist as a build secret. Not done.
+
+## Update 2026-12-07: GitHub Pages only forwards
+
+The site is live at https://reactportfolio.jinnnn-dev.workers.dev. The `gh-pages` branch now holds only forwarding pages, made by `scripts/github-pages-redirect.mjs` from a Cloudflare build's sitemap. Each page sits at its old path and sends visitors to the same page on Cloudflare. `404.html` forwards every other old path (the résumé, preview images, later pages). `npm run deploy` deploys to Cloudflare, so the full site can't be republished to GitHub Pages by accident. `npm run deploy:github-redirect` refreshes the forwarding pages. Switching GitHub Pages off would break every old link, so it stays on while those links are still around.

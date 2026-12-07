@@ -7,7 +7,8 @@
     "dev": "next dev -p 5181",
     "build": "next build",
     "guard": "node scripts/deploy-guard.mjs",
-    "deploy": "next build && node scripts/deploy-guard.mjs out --deploy && gh-pages -d out --dotfiles",
+    "deploy": "node scripts/deploy-cloudflare.mjs",
+    "deploy:github-redirect": "node scripts/github-pages-redirect.mjs out --publish",
     "test": "vitest run",
     "test:watch": "vitest",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs"
