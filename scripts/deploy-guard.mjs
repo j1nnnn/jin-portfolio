@@ -13,9 +13,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pdfText } from "./pdf-text.mjs";
 
-// The address the site was built for: the build's SITE_URL, else GitHub Pages. Same rule as
+// The address the site was built for: the build's SITE_URL, else the Cloudflare site. Same rule as
 // src/content/site.ts (ADR 0005); keep the default in step with DEFAULT_SITE_URL there.
-const siteAddress = new URL(process.env.SITE_URL || "https://j1nnnn.github.io/reactportfolio/");
+const siteAddress = new URL(process.env.SITE_URL || "https://reactportfolio.jinnnn-dev.workers.dev/");
 const BASE_PATH = siteAddress.pathname.replace(/\/+$/, "");
 // Link previews need absolute URLs: unfurlers don't resolve relative ones.
 const ORIGIN = siteAddress.origin;

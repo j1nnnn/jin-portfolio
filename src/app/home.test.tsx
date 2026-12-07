@@ -59,7 +59,7 @@ describe("home page", () => {
       "@type": "Person",
       name: "Jinwoo Lim",
       description: "Engineer · Inventor · Builder · Architect",
-      url: "https://j1nnnn.github.io/reactportfolio/",
+      url: "https://reactportfolio.jinnnn-dev.workers.dev/",
     });
   });
 
@@ -67,7 +67,7 @@ describe("home page", () => {
     render(<Home />);
     expect(hero.link("Email")).toHaveAttribute("href", "mailto:devj49i@outlook.com");
     const resume = hero.link("Download résumé");
-    expect(resume).toHaveAttribute("href", "/reactportfolio/resume.pdf");
+    expect(resume).toHaveAttribute("href", "/resume.pdf");
     expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf"); // saved under his name, not "resume.pdf"
     // No booking link yet: the button stays off until Jin has one.
     expect(screen.queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
@@ -103,7 +103,7 @@ describe("home page", () => {
     const email = within(contact).getByRole("link", { name: "Email" });
     expect(email).toHaveAttribute("href", "mailto:devj49i@outlook.com");
     const resume = within(contact).getByRole("link", { name: "Download résumé" });
-    expect(resume).toHaveAttribute("href", "/reactportfolio/resume.pdf");
+    expect(resume).toHaveAttribute("href", "/resume.pdf");
     expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf");
     expect(within(contact).queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
 

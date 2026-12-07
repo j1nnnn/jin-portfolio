@@ -17,7 +17,7 @@ The site is a static export (ADR 0001) on GitHub Pages at `j1nnnn.github.io/reac
 ## Consequences
 
 - Both hosts work from one codebase while the move happens. GitHub Pages serves `_headers` as a plain file, which does no harm.
-- The Cloudflare address goes in `CLOUDFLARE_SITE_URL` in `scripts/deploy-cloudflare.mjs`. A custom domain later means changing that address only.
+- The Cloudflare address is the default (`DEFAULT_SITE_URL` in `src/content/site.ts`, mirrored in the deploy guard), so a plain build targets it. A custom domain later means changing that address only.
 - Automatic deploys and per-PR previews would need the blocklist as a build secret. Not done.
 
 ## Update 2026-12-07: GitHub Pages is off

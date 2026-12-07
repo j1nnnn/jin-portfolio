@@ -10,21 +10,21 @@ async function siteBuiltFor(siteUrl: string | undefined) {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the site's address", () => {
-  it("is GitHub Pages under /reactportfolio when the build sets no SITE_URL", async () => {
+  it("is the Cloudflare site, at its root, when the build sets no SITE_URL", async () => {
     const site = await siteBuiltFor(undefined);
-    expect(site.SITE_URL).toBe("https://j1nnnn.github.io/reactportfolio/");
-    expect(site.BASE_PATH).toBe("/reactportfolio");
-    expect(site.SITE_ORIGIN).toBe("https://j1nnnn.github.io");
-    expect(site.contact.resumePath).toBe("/reactportfolio/resume.pdf");
+    expect(site.SITE_URL).toBe("https://reactportfolio.jinnnn-dev.workers.dev/");
+    expect(site.BASE_PATH).toBe("");
+    expect(site.SITE_ORIGIN).toBe("https://reactportfolio.jinnnn-dev.workers.dev");
+    expect(site.contact.resumePath).toBe("/resume.pdf");
   });
 
-  it("is the domain's root for a Cloudflare build, with or without the trailing slash", async () => {
-    for (const url of ["https://reactportfolio.jin.workers.dev/", "https://reactportfolio.jin.workers.dev"]) {
+  it("follows the build's SITE_URL, base path included, with or without the trailing slash", async () => {
+    for (const url of ["https://example.com/portfolio/", "https://example.com/portfolio"]) {
       const site = await siteBuiltFor(url);
-      expect(site.SITE_URL).toBe("https://reactportfolio.jin.workers.dev/");
-      expect(site.BASE_PATH).toBe("");
-      expect(site.SITE_ORIGIN).toBe("https://reactportfolio.jin.workers.dev");
-      expect(site.contact.resumePath).toBe("/resume.pdf");
+      expect(site.SITE_URL).toBe("https://example.com/portfolio/");
+      expect(site.BASE_PATH).toBe("/portfolio");
+      expect(site.SITE_ORIGIN).toBe("https://example.com");
+      expect(site.contact.resumePath).toBe("/portfolio/resume.pdf");
     }
   });
 });
