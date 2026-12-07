@@ -11,7 +11,7 @@
 
 import { spawnSync } from "node:child_process";
 
-const CLOUDFLARE_SITE_URL = null; // e.g. "https://reactportfolio.<account>.workers.dev/"
+const CLOUDFLARE_SITE_URL = "https://reactportfolio.jinnnn-dev.workers.dev/";
 
 const dryRun = process.argv.includes("--dry-run");
 const siteUrl = process.env.SITE_URL || CLOUDFLARE_SITE_URL;
