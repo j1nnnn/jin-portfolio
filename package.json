@@ -1,7 +1,7 @@
 {
   "name": "reactportfolio",
   "version": "0.2.0",
-  "homepage": "https://j1nnnn.github.io/reactportfolio/",
+  "homepage": "https://reactportfolio.jinnnn-dev.workers.dev/",
   "private": true,
   "scripts": {
     "dev": "next dev -p 5181",
