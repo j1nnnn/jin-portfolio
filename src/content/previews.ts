@@ -3,10 +3,7 @@
 
 import type { Metadata } from "next";
 import { projects } from "./projects";
-import { BASE_PATH, site } from "./site";
-
-/** Unfurlers need absolute image URLs. */
-export const SITE_ORIGIN = "https://j1nnnn.github.io";
+import { BASE_PATH, SITE_ORIGIN, site } from "./site";
 
 export const PREVIEW_SIZE = { width: 1200, height: 630 };
 

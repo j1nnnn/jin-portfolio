@@ -1,0 +1,8 @@
+# Response headers on Cloudflare (ADR 0005). GitHub Pages can't send headers and serves this file
+# as plain text. The Content Security Policy stays in the page's meta tag (ADR 0001); this adds only
+# what a meta tag can't do: refuse framing.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
