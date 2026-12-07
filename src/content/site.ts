@@ -1,10 +1,20 @@
 // Site-wide copy. Facts about Jin come only from cv.md / article-digest.md (career-ops).
 
-/** Must match `basePath` in next.config.ts: plain <a> links to files don't get it added automatically. */
-export const BASE_PATH = "/reactportfolio";
+/** Where the site is served when the build sets no SITE_URL: GitHub Pages. */
+export const DEFAULT_SITE_URL = "https://j1nnnn.github.io/reactportfolio/";
 
-/** The live address on GitHub Pages: sitemap URLs and Person data are absolute under it. */
-export const SITE_URL = `https://j1nnnn.github.io${BASE_PATH}/`;
+// The build's SITE_URL (set for the Cloudflare build, ADR 0005) decides the origin and the base
+// path. next.config.ts inlines it, so server and browser code read the same value.
+const siteAddress = new URL(process.env.SITE_URL || DEFAULT_SITE_URL);
+
+/** The site's origin. Link previews need absolute URLs: unfurlers don't resolve relative ones. */
+export const SITE_ORIGIN = siteAddress.origin;
+
+/** next.config.ts's `basePath` ("" at a domain's root). Plain <a> links to files don't get it added automatically. */
+export const BASE_PATH = siteAddress.pathname.replace(/\/+$/, "");
+
+/** The live address: sitemap URLs and Person data are absolute under it. */
+export const SITE_URL = `${SITE_ORIGIN}${BASE_PATH}/`;
 
 export const site = {
   name: "Jinwoo Lim",

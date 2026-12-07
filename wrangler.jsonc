@@ -1,0 +1,15 @@
+// Cloudflare Workers static assets: serves the static export in out/ (ADR 0005). No Worker code.
+// Deploy with `npm run deploy:cloudflare`, which builds for the Cloudflare address and runs the full
+// deploy guard first.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reactportfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // Next writes work/jepa.html; the sitemap's URLs have no trailing slash.
+    "html_handling": "drop-trailing-slash",
+    // Next's static export writes out/404.html.
+    "not_found_handling": "404-page"
+  }
+}

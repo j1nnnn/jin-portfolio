@@ -33,3 +33,6 @@ next-env.d.ts
 
 # deploy guard blocked-name list: local only, never commit
 .deploy-guard-blocklist
+
+# cloudflare
+/.wrangler/

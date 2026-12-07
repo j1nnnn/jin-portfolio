@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Deploy guard (Seam B): reads the built site in out/ — exactly what GitHub Pages will serve — and
+// Deploy guard (Seam B): reads the built site in out/ — exactly what the host will serve — and
 // refuses to pass if anything broken or private would ship. Run after `next build`, before deploy.
 //
 //   node scripts/deploy-guard.mjs [outDir] [--deploy]
@@ -13,9 +13,12 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pdfText } from "./pdf-text.mjs";
 
-const BASE_PATH = "/reactportfolio";
+// The address the site was built for: the build's SITE_URL, else GitHub Pages. Same rule as
+// src/content/site.ts (ADR 0005); keep the default in step with DEFAULT_SITE_URL there.
+const siteAddress = new URL(process.env.SITE_URL || "https://j1nnnn.github.io/reactportfolio/");
+const BASE_PATH = siteAddress.pathname.replace(/\/+$/, "");
 // Link previews need absolute URLs: unfurlers don't resolve relative ones.
-const ORIGIN = "https://j1nnnn.github.io";
+const ORIGIN = siteAddress.origin;
 const SITE_URL = `${ORIGIN}${BASE_PATH}`;
 const args = process.argv.slice(2);
 const deployMode = args.includes("--deploy");
