@@ -54,9 +54,10 @@ function Surface({ reduced }: { reduced: boolean }) {
   );
 }
 
-export default function LiquidMetal({ reduced }: { reduced: boolean }) {
+/** `onReady`: called once the canvas is set up, so the still standing in for it can go. */
+export default function LiquidMetal({ reduced, onReady }: { reduced: boolean; onReady?: () => void }) {
   return (
-    <Canvas dpr={[1, 1.5]} frameloop={reduced ? "demand" : "always"}>
+    <Canvas dpr={[1, 1.5]} frameloop={reduced ? "demand" : "always"} onCreated={() => onReady?.()}>
       <Surface reduced={reduced} />
     </Canvas>
   );

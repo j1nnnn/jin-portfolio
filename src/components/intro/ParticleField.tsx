@@ -1,23 +1,22 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
+import { COUNT, createParticles, project, step, wordScale } from "./particles";
 
-// The particle title (direction B, ADR 0002): particles fly in from depth, form the word, hold,
-// then burst outward. Ported from the prototype draft. WebGL only; the overlay around it is
-// ParticleIntro, which the tests reach.
+// The particle title (direction B, ADR 0002), drawn on a 2D canvas: particles fly in from depth,
+// form the word, hold, then burst outward. The physics is in ./particles. It used to be three.js,
+// which every case study then loaded on arrival just for this; a 2D canvas draws 6000 points easily.
+// The overlay around it is ParticleIntro, which the tests reach.
 
-const COUNT = 6000;
-export const ASSEMBLE = 1.3;
-export const HOLD = 0.9;
+export { ASSEMBLE, HOLD } from "./particles";
 
-/** Filled pixels of `word`, normalized to width 1 and centred; the font shrinks to fit long words. */
-function sampleWord(word: string, family: string): [number, number][] {
+/** Filled pixels of `word` as x, y pairs, normalized to width 1 and centred; the font shrinks to fit long words. */
+function sampleWord(word: string, family: string): Float32Array {
   const c = document.createElement("canvas");
   c.width = 1600;
   c.height = 360;
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) return new Float32Array(0);
   (ctx as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = "expanded";
   let size = 240;
   ctx.font = `900 ${size}px ${family}`;
@@ -30,101 +29,71 @@ function sampleWord(word: string, family: string): [number, number][] {
   const w = ctx.measureText(word).width;
   ctx.fillText(word, (c.width - w) / 2, c.height / 2);
   const data = ctx.getImageData(0, 0, c.width, c.height).data;
-  const pts: [number, number][] = [];
+  const pts: number[] = [];
   for (let y = 0; y < c.height; y += 4)
     for (let x = 0; x < c.width; x += 4)
-      if (data[(y * c.width + x) * 4 + 3] > 128) pts.push([(x - c.width / 2) / w, -(y - c.height / 2) / w]);
-  return pts;
-}
-
-function Particles({ target, color, onBurst }: { target: Float32Array; color: string; onBurst: () => void }) {
-  const { viewport } = useThree();
-  const pos = useMemo(() => {
-    const a = new Float32Array(COUNT * 3);
-    for (let i = 0; i < COUNT; i++) {
-      a[i * 3] = (Math.random() - 0.5) * 30;
-      a[i * 3 + 1] = (Math.random() - 0.5) * 18;
-      a[i * 3 + 2] = -10 - Math.random() * 30;
-    }
-    return a;
-  }, []);
-  const vel = useMemo(() => new Float32Array(COUNT * 3), []);
-  const geom = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    return g;
-  }, [pos]);
-  const t = useRef(0);
-  const burst = useRef(false);
-  const burstCb = useRef(onBurst);
-  burstCb.current = onBurst;
-
-  useFrame((state, dt) => {
-    t.current += Math.min(dt, 0.05);
-    const scale = Math.min(viewport.width * 0.82, 15);
-    if (!burst.current && t.current > ASSEMBLE + HOLD) {
-      burst.current = true;
-      for (let i = 0; i < COUNT; i++) {
-        const ix = i * 3;
-        vel[ix] += pos[ix] * 0.04 + (Math.random() - 0.5) * 0.2;
-        vel[ix + 1] += pos[ix + 1] * 0.04 + (Math.random() - 0.5) * 0.2;
-        vel[ix + 2] += 0.4 + Math.random() * 0.6;
-      }
-      burstCb.current();
-    }
-    const pull = burst.current ? 0 : 0.035;
-    const damp = burst.current ? 0.97 : 0.84;
-    for (let i = 0; i < COUNT; i++) {
-      const ix = i * 3;
-      vel[ix] += (target[i * 2] * scale - pos[ix]) * pull;
-      vel[ix + 1] += (target[i * 2 + 1] * scale - pos[ix + 1]) * pull;
-      vel[ix + 2] += (0 - pos[ix + 2]) * pull;
-      vel[ix] *= damp;
-      vel[ix + 1] *= damp;
-      vel[ix + 2] *= damp;
-      pos[ix] += vel[ix];
-      pos[ix + 1] += vel[ix + 1];
-      pos[ix + 2] += vel[ix + 2];
-    }
-    geom.attributes.position.needsUpdate = true;
-    state.camera.position.x = state.pointer.x * 0.6;
-    state.camera.position.y = state.pointer.y * 0.3;
-    state.camera.lookAt(0, 0, 0);
-  });
-
-  return (
-    <points geometry={geom}>
-      <pointsMaterial color={color} size={0.06} sizeAttenuation />
-    </points>
-  );
+      if (data[(y * c.width + x) * 4 + 3] > 128) pts.push((x - c.width / 2) / w, -(y - c.height / 2) / w);
+  return new Float32Array(pts);
 }
 
 export default function ParticleField({ word, color, onBurst }: { word: string; color: string; onBurst: () => void }) {
-  const [target, setTarget] = useState<Float32Array | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const burstCb = useRef(onBurst);
+  burstCb.current = onBurst;
 
   useEffect(() => {
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return; // no canvas (old browser, tests): ParticleIntro's safety timer ends the intro
     let alive = true;
+    let frame = 0;
+    // The camera drifts with the pointer, as the 3D one did: up to 0.6 across, 0.3 up and down.
+    const pointer = { x: 0, y: 0 };
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove);
+
     document.fonts.ready.then(() => {
       if (!alive) return;
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "sans-serif";
-      const pts = sampleWord(word, family);
-      const out = new Float32Array(COUNT * 2);
-      for (let i = 0; i < COUNT; i++) {
-        const p = pts[(i * 7919) % pts.length];
-        out[i * 2] = p[0];
-        out[i * 2 + 1] = p[1];
-      }
-      setTarget(out);
+      const points = sampleWord(word, family);
+      if (!points.length) return;
+      const p = createParticles(points, COUNT);
+      let last = performance.now();
+
+      const draw = (now: number) => {
+        if (!alive) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.round(el.clientWidth * dpr);
+        const height = Math.round(el.clientHeight * dpr);
+        if (el.width !== width || el.height !== height) {
+          el.width = width;
+          el.height = height;
+        }
+        if (step(p, (now - last) / 1000, wordScale(width, height))) burstCb.current();
+        last = now;
+
+        const view = { width, height, camX: pointer.x * 0.6, camY: pointer.y * 0.3 };
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = color;
+        for (let i = 0; i < COUNT; i++) {
+          const at = project(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2], view);
+          if (at) ctx.fillRect(at.x - at.size / 2, at.y - at.size / 2, at.size, at.size);
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
     });
+
     return () => {
       alive = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
     };
-  }, [word]);
+  }, [word, color]);
 
-  if (!target) return null;
-  return (
-    <Canvas camera={{ position: [0, 0, 10], fov: 40 }} dpr={[1, 2]}>
-      <Particles target={target} color={color} onBurst={onBurst} />
-    </Canvas>
-  );
+  return <canvas ref={canvas} style={{ display: "block", width: "100%", height: "100%" }} />;
 }
