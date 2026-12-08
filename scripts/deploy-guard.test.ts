@@ -9,7 +9,7 @@ import { PERSONAL_LINE_PLACEHOLDER, PHOTO_PLACEHOLDER } from "../src/content/per
 // Seam B: the deploy guard run over a built export. goodExport() is a minimal export that passes every
 // check; each test breaks one thing and expects the guard to name it.
 const GUARD = resolve("scripts/deploy-guard.mjs");
-const SITE = "https://j1nnnn.github.io/reactportfolio/";
+const SITE = "https://reactportfolio.jinnnn-dev.workers.dev/";
 
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; object-src &#x27;none&#x27;"/>`;
 const previewTags = (url: string) =>
@@ -233,10 +233,10 @@ describe("deploy guard: search basics", () => {
 
   it("fails when a sitemap URL is not under the site's address", () => {
     goodExport();
-    write("sitemap.xml", sitemap([SITE, "/reactportfolio/work/jepa"]));
+    write("sitemap.xml", sitemap([SITE, "/work/jepa"]));
     const r = guard();
     expect(r.code).toBe(1);
-    expect(r.out).toContain(`sitemap URL not under ${SITE}: /reactportfolio/work/jepa`);
+    expect(r.out).toContain(`sitemap URL not under ${SITE}: /work/jepa`);
   });
 
   it("fails when the robots file is missing", () => {

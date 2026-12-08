@@ -1,10 +1,10 @@
 // Site-wide copy. Facts about Jin come only from cv.md / article-digest.md (career-ops).
 
-/** Where the site is served when the build sets no SITE_URL: GitHub Pages. */
-export const DEFAULT_SITE_URL = "https://j1nnnn.github.io/reactportfolio/";
+/** Where the site is served (Cloudflare, ADR 0005) when the build sets no SITE_URL. */
+export const DEFAULT_SITE_URL = "https://reactportfolio.jinnnn-dev.workers.dev/";
 
-// The build's SITE_URL (set for the Cloudflare build, ADR 0005) decides the origin and the base
-// path. next.config.ts inlines it, so server and browser code read the same value.
+// The build's SITE_URL, if set (another host or a custom domain), decides the origin and the base
+// path instead. next.config.ts inlines it, so server and browser code read the same value.
 const siteAddress = new URL(process.env.SITE_URL || DEFAULT_SITE_URL);
 
 /** The site's origin. Link previews need absolute URLs: unfurlers don't resolve relative ones. */

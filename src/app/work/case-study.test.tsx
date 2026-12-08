@@ -91,7 +91,7 @@ describe("case study page", () => {
       const email = within(contact).getByRole("link", { name: "Email" });
       expect(email).toHaveAttribute("href", "mailto:devj49i@outlook.com");
       const resume = within(contact).getByRole("link", { name: "Download résumé" });
-      expect(resume).toHaveAttribute("href", "/reactportfolio/resume.pdf");
+      expect(resume).toHaveAttribute("href", "/resume.pdf");
       expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf");
       expect(within(contact).queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
 
@@ -204,7 +204,7 @@ describe("screenshot slots", () => {
       const screens = screen.getByRole("region", { name: "Screens" });
       expect(within(screens).getByRole("img", { name: "A time-blocked daily plan, as a GitHub issue" })).toHaveAttribute(
         "src",
-        "/reactportfolio/shots/jepa-plan.png", // a file in public/, served under the site's base path
+        "/shots/jepa-plan.png", // a file in public/, served under the site's base path ("" at the root)
       );
       expect(within(screens).queryByText("Screenshot coming soon")).not.toBeInTheDocument();
     } finally {
