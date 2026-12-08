@@ -1,8 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { ContactSection } from "@/components/ContactSection";
 import type { Project } from "@/content/projects";
+import { BASE_PATH } from "@/content/site";
+import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import c from "./case.module.css";
 import s from "./ShowcaseCase.module.css";
@@ -16,6 +19,10 @@ const LiquidMetal = dynamic(() => import("./three/LiquidMetal"), { ssr: false })
  * liquid-metal shader, a Rune-inspired effect.
  */
 export function ShowcaseCase({ project, reduced }: { project: Project; reduced: boolean }) {
+  // The 3D waits for the visitor's first move; a still of it stands in until then (ADR 0002).
+  const awake = useFirstInteraction();
+  const [shaderLive, setShaderLive] = useState(false);
+  const [modelLive, setModelLive] = useState(false);
   return (
     <>
       <CaseHeader project={project} />
@@ -23,7 +30,12 @@ export function ShowcaseCase({ project, reduced }: { project: Project; reduced: 
         <section className={s.hero}>
           {project.id === "patent" && (
             <div className={s.shader} aria-hidden="true">
-              <LiquidMetal reduced={reduced} />
+              <picture className={shaderLive ? `${s.still} ${s.gone}` : s.still}>
+                <source media="(max-aspect-ratio: 1/1)" srcSet={`${BASE_PATH}/case/patent-shader-phone.webp`} />
+                {/* A plain <img> (static export): it doesn't get the base path added automatically. */}
+                <img className={s.stillCover} src={`${BASE_PATH}/case/patent-shader-desktop.webp`} alt="" />
+              </picture>
+              {awake && <LiquidMetal reduced={reduced} onReady={() => setShaderLive(true)} />}
             </div>
           )}
           <div className={s.copy}>
@@ -34,7 +46,13 @@ export function ShowcaseCase({ project, reduced }: { project: Project; reduced: 
             <p className={c.lede}>{project.blurb}</p>
           </div>
           <div className={s.model} aria-hidden="true">
-            <BuildingShowcase id={project.id} reduced={reduced} ground={project.theme.panel} />
+            {/* Photographed at the phone's box shape; it fills the box's height, as the live camera does. */}
+            <div className={modelLive ? `${s.still} ${s.gone}` : s.still}>
+              <img className={s.stillContain} src={`${BASE_PATH}/case/${project.id}-building.webp`} alt="" />
+            </div>
+            {awake && (
+              <BuildingShowcase id={project.id} reduced={reduced} ground={project.theme.panel} onReady={() => setModelLive(true)} />
+            )}
           </div>
         </section>
         {project.id === "agent" && <AgentLoop />}

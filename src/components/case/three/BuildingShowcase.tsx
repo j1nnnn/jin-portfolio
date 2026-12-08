@@ -39,10 +39,24 @@ function Turntable({ id, reduced, ground }: { id: ProjectId; reduced: boolean; g
   );
 }
 
-/** One building from the island, enlarged on a turntable, for a case-study hero. */
-export default function BuildingShowcase({ id, reduced, ground }: { id: ProjectId; reduced: boolean; ground: string }) {
+/** One building from the island, enlarged on a turntable, for a case-study hero. `onReady`: called once
+ * the canvas is set up, so the still standing in for it can go. */
+export default function BuildingShowcase({
+  id,
+  reduced,
+  ground,
+  onReady,
+}: {
+  id: ProjectId;
+  reduced: boolean;
+  ground: string;
+  onReady?: () => void;
+}) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [4.4, 3.1, 4.4], fov: 38 }} frameloop={reduced ? "demand" : "always"} onCreated={({ camera }) => camera.lookAt(0, -0.1, 0)}>
+    <Canvas shadows dpr={[1, 2]} camera={{ position: [4.4, 3.1, 4.4], fov: 38 }} frameloop={reduced ? "demand" : "always"} onCreated={({ camera }) => {
+        camera.lookAt(0, -0.1, 0);
+        onReady?.();
+      }}>
       <hemisphereLight args={["#ffffff", "#9aa6b2", 1.1]} />
       <directionalLight position={[4, 7, 3]} intensity={1.8} castShadow shadow-mapSize={[1024, 1024]} />
       <Turntable id={id} reduced={reduced} ground={ground} />

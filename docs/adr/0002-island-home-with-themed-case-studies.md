@@ -29,4 +29,14 @@ Jin chose this after a Lighthouse check (SOF-185) found the home page at 56 agai
 - The live island and the dive's world load on the visitor's first move on the page: pointer, touch, key, wheel or scroll (`useFirstInteraction`). Desktop visitors wake it as soon as they move the mouse. Arriving by "Back to the island" (`?focus=`) wakes it at once. The still fades out once the canvas is created.
 - Result on the local check: home 56 → 80, blocking time ~640 ms → ~25 ms. The rest is the simulated slow-phone LCP, which charges Next.js's own ~440 KB runtime (react-dom and the App Router) at its uncompressed size; no change to the island can lower that.
 - Retake the stills when the island changes (new building, new colours): photograph the live island with the text hidden at 390×844 (taken at 780×1688 for a sharp phone image) and 1440×900, saved as WebP.
-- Case studies still load their 3D on arrival (the particle intro); `/work/jepa` scores about 67.
+- Case studies then still loaded their 3D on arrival (the particle intro); `/work/jepa` scored about 67.
+
+## Update 2026-12-08: case studies load no 3D until the visitor's first move
+
+The JEPA check after the home fix showed why `/work/jepa` stayed near 67: the particle intro was three.js, so every case study loaded it on arrival, and the building and the patent's liquid metal then ran on load too.
+
+- The **particle intro** is drawn on a plain 2D canvas (`src/components/intro/particles.ts` holds the physics and the old camera's projection; `ParticleField` draws). Same numbers as the three.js version: 6000 points, assemble 1.3 s, hold 0.9 s, burst. It needs no WebGL, so it loads no three.js.
+- The showcase case studies open on a **case still** (GLOSSARY): a photo of the project's building, and for the patent of its liquid metal, in `public/case/`. The live 3D loads on the visitor's first move, the same `useFirstInteraction` as the island, and the still fades once its canvas is created.
+- Result on the local check: `/work/jepa` 67 → 79 (median of 3; 78–98), blocking time ~230–330 ms → ~50 ms. Observed LCP is 140 ms (the still paints at once, under the intro); the simulated LCP of ~5.5 s is the same framework-JS charge that holds the home page near 80.
+- Retake the stills when a building or the patent's shader changes: the building at 780×1688 (the model box, intro skipped with Escape) and the shader with the text hidden at 780×1688 and 1440×900, saved as WebP.
+- Pro-Link AI (`SwingFigure`) and Software Factory (`NetworkGraph`) still load their 3D on arrival.

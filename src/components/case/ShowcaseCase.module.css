@@ -25,6 +25,33 @@
   height: min(70vh, 620px);
 }
 
+/* A still of the 3D until the live one is drawn (ADR 0002): under the canvas, then faded out. */
+.still {
+  position: absolute;
+  inset: 0;
+  transition: opacity 400ms ease;
+}
+
+.stillCover,
+.stillContain {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stillCover {
+  object-fit: cover;
+}
+
+/* The building's size follows the box's height, as the live camera's does; wider boxes show more background. */
+.stillContain {
+  object-fit: contain;
+}
+
+.gone {
+  opacity: 0;
+}
+
 .loop {
   max-width: 1040px;
   margin: 0 auto;
