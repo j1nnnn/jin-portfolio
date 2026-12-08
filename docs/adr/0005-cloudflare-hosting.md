@@ -23,3 +23,7 @@ The site is a static export (ADR 0001) on GitHub Pages at `j1nnnn.github.io/reac
 ## Update 2026-12-07: GitHub Pages is off
 
 The site is live at https://reactportfolio.jinnnn-dev.workers.dev. `npm run deploy` deploys to Cloudflare. For a few minutes GitHub Pages served forwarding pages, then Jin had it switched off. A repo with a `gh-pages` branch can't switch Pages off any other way, so the branch was deleted. Its history (the forwarding pages and the last full site) is kept in the tag `archive/gh-pages-2026-12-07`, which GitHub doesn't publish. Old `j1nnnn.github.io/reactportfolio` links now return GitHub's 404. The `gh-pages` package is removed.
+
+## Update 2026-12-07: renamed Jin Portfolio
+
+The site is more than a React portfolio now, so Jin had it renamed `jin-portfolio`: the GitHub repo (`j1nnnn/jin-portfolio`), the Worker and so the address (https://jin-portfolio.jinnnn-dev.workers.dev), the package and the local folder. The old Worker name, `reactportfolio`, now runs `redirect/old-address.mjs`, which sends every request to the same page on the new address with a 301, so links already handed out (résumés sent with applications) keep working. Deploy it with `npx wrangler deploy --config redirect/wrangler.jsonc`; it only changes if the address does. The résumé PDF's portfolio link was rewritten in place to the new address.

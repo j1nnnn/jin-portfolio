@@ -15,7 +15,7 @@ import { pdfText } from "./pdf-text.mjs";
 
 // The address the site was built for: the build's SITE_URL, else the Cloudflare site. Same rule as
 // src/content/site.ts (ADR 0005); keep the default in step with DEFAULT_SITE_URL there.
-const siteAddress = new URL(process.env.SITE_URL || "https://reactportfolio.jinnnn-dev.workers.dev/");
+const siteAddress = new URL(process.env.SITE_URL || "https://jin-portfolio.jinnnn-dev.workers.dev/");
 const BASE_PATH = siteAddress.pathname.replace(/\/+$/, "");
 // Link previews need absolute URLs: unfurlers don't resolve relative ones.
 const ORIGIN = siteAddress.origin;
@@ -82,7 +82,7 @@ for (const f of htmlFiles) {
   const html = readFileSync(f, "utf8");
   for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
     if (url.startsWith("//")) continue;
-    const path = url.split(/[?#]/)[0]; // "/reactportfolio?focus=jepa" is the home page with a query
+    const path = url.split(/[?#]/)[0]; // "/?focus=jepa" is the home page with a query
     if (!path.startsWith(`${BASE_PATH}/`) && path !== BASE_PATH) fail(f, `link outside ${BASE_PATH}: ${url}`);
     else if (!resolves(url)) fail(f, `broken internal link: ${url}`);
   }

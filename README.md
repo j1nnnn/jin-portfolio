@@ -1,3 +1,3 @@
-https://reactportfolio.jinnnn-dev.workers.dev/
+# Jin Portfolio
 
-Hosted on Cloudflare (ADR 0005): `npm run deploy`.
+https://jin-portfolio.jinnnn-dev.workers.dev/

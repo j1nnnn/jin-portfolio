@@ -3,7 +3,7 @@
 // deploy guard first.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "reactportfolio",
+  "name": "jin-portfolio",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",

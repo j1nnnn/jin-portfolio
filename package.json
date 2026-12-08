@@ -1,7 +1,7 @@
 {
-  "name": "reactportfolio",
+  "name": "jin-portfolio",
   "version": "0.2.0",
-  "homepage": "https://reactportfolio.jinnnn-dev.workers.dev/",
+  "homepage": "https://jin-portfolio.jinnnn-dev.workers.dev/",
   "private": true,
   "scripts": {
     "dev": "next dev -p 5181",

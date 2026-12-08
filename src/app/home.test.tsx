@@ -59,7 +59,7 @@ describe("home page", () => {
       "@type": "Person",
       name: "Jinwoo Lim",
       description: "Engineer · Inventor · Builder · Architect",
-      url: "https://reactportfolio.jinnnn-dev.workers.dev/",
+      url: "https://jin-portfolio.jinnnn-dev.workers.dev/",
     });
   });
 

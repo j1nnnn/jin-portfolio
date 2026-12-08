@@ -1,0 +1,7 @@
+// The old address: a Worker that sends every request to the same page on jin-portfolio (ADR 0005, rename update).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "reactportfolio",
+  "main": "old-address.mjs",
+  "compatibility_date": "2026-12-01"
+}
