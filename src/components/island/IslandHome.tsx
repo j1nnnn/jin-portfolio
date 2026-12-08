@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { ContactActions } from "@/components/ContactActions";
 import { useDiveInView } from "@/components/dive/diveInView";
 import { islandProjects, type ProjectId } from "@/content/projects";
-import { site } from "@/content/site";
+import { BASE_PATH, site } from "@/content/site";
+import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import s from "./IslandHome.module.css";
 
@@ -16,6 +17,9 @@ const IslandScene = dynamic(() => import("./IslandScene"), { ssr: false });
 export function IslandHome({ initialFocus = null }: { initialFocus?: ProjectId | null }) {
   const reduced = useReducedMotion();
   const diveInView = useDiveInView(); // only one 3D scene runs at a time
+  // The live island waits for the visitor's first move; a still of it stands in until then (ADR 0002).
+  const awake = useFirstInteraction(initialFocus !== null);
+  const [live, setLive] = useState(false);
   const [hovered, setHovered] = useState<ProjectId | null>(null);
   const [selected, setSelected] = useState<ProjectId | null>(initialFocus);
   const card = islandProjects.find((p) => p.id === selected);
@@ -46,7 +50,22 @@ export function IslandHome({ initialFocus = null }: { initialFocus?: ProjectId |
   return (
     <section id="work" className={s.section}>
       <div className={s.scene} aria-hidden="true">
-        <IslandScene animate={!reduced && !diveInView} hovered={hovered} selected={selected} onHover={setHovered} onSelect={open} />
+        {/* Photographed from the live island at 390x844 and 1440x900; tall screens get the phone one. */}
+        <picture className={live ? `${s.still} ${s.gone}` : s.still}>
+          <source media="(max-aspect-ratio: 1/1)" srcSet={`${BASE_PATH}/island/island-phone.webp`} />
+          {/* A plain <img> (static export): it doesn't get the base path added automatically. */}
+          <img src={`${BASE_PATH}/island/island-desktop.webp`} alt="" />
+        </picture>
+        {awake && (
+          <IslandScene
+            animate={!reduced && !diveInView}
+            hovered={hovered}
+            selected={selected}
+            onHover={setHovered}
+            onSelect={open}
+            onReady={() => setLive(true)}
+          />
+        )}
       </div>
       <div className={s.intro}>
         <p className={s.name}>{site.name}</p>
