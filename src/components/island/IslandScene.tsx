@@ -15,8 +15,10 @@ export type IslandSceneProps = {
   selected: ProjectId | null;
   onHover: (id: ProjectId | null) => void;
   onSelect: (id: ProjectId) => void;
+  /** Called once the canvas is set up, so the still standing in for the island can go. */
+  onReady?: () => void;
 };
-type Props = Omit<IslandSceneProps, "animate"> & { reduced: boolean };
+type Props = Omit<IslandSceneProps, "animate" | "onReady"> & { reduced: boolean };
 
 // Four plots at the back, three at the front. Only island projects have one.
 const PLOTS: Partial<Record<ProjectId, [number, number]>> = {
@@ -153,7 +155,7 @@ function Island(props: Props) {
   );
 }
 
-export default function IslandScene({ animate, ...rest }: IslandSceneProps) {
+export default function IslandScene({ animate, onReady, ...rest }: IslandSceneProps) {
   const props: Props = { ...rest, reduced: !animate };
   return (
     <Canvas
@@ -163,6 +165,7 @@ export default function IslandScene({ animate, ...rest }: IslandSceneProps) {
       camera={{ position: [10, 10, 10], zoom: 50, near: -100, far: 200 }}
       frameloop={props.reduced ? "demand" : "always"}
       onPointerMissed={() => props.onHover(null)}
+      onCreated={() => onReady?.()}
     >
       <hemisphereLight args={["#ffffff", "#b9c7d4", 1.1]} />
       <directionalLight

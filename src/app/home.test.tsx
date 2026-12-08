@@ -740,7 +740,9 @@ describe("home page", () => {
       render(<Home />);
       expect(bar()).toHaveAttribute("data-tone", "sky");
       // The dive's world on screen with no section box crossing the middle: a gap between stations.
-      act(() => bringOnScreen(screen.getByTestId("dive-world")));
+      act(() => void window.dispatchEvent(new Event("scroll"))); // the world mounts on the visitor's first move
+      const world = await screen.findByTestId("dive-world");
+      act(() => bringOnScreen(world));
       expect(bar().querySelectorAll("[aria-current]")).toHaveLength(0);
       expect(bar()).toHaveAttribute("data-tone", "dark");
     });

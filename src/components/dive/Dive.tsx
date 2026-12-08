@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { AboutSection } from "@/components/AboutSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { OtherProjectsSection } from "@/components/OtherProjectsSection";
@@ -80,6 +81,7 @@ function placePanel(el: HTMLElement, station: Station, last: boolean, p: number)
 export function Dive() {
   const reduced = useReducedMotion();
   const region = useRef<HTMLDivElement>(null);
+  const worldReady = useFirstInteraction(); // the dive is below the fold: reaching it takes a scroll
   const panels = useRef<(HTMLElement | null)[]>([]);
   const progress = useRef(0);
   // The role station in view, if any: the year rail shows while there is one.
@@ -185,7 +187,7 @@ export function Dive() {
     <div ref={region} className={s.dive} style={{ "--stations": stations.length } as CSSProperties}>
       <div className={s.stage}>
         <div className={s.world} aria-hidden="true">
-          <DiveWorld progress={progress} />
+          {worldReady && <DiveWorld progress={progress} />}
         </div>
         <div {...place("about")}>
           <AboutSection />

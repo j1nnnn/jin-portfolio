@@ -7,8 +7,9 @@ import "./globals.css";
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex" });
 // Software Factory theme (direction C): serif title, mono console.
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+// Not preloaded: only that case study uses them, so every other page would download them for nothing.
+const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument", preload: false });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", preload: false });
 
 const description = `${site.identity}. ${site.subline}.`;
 const preview = previewMetadata("home.png", site.name);
