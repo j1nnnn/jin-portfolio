@@ -153,3 +153,21 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The still that stands in for the 3D until the visitor's first move (GLOSSARY: Case still). */
+.still {
+  position: absolute;
+  inset: 0;
+  transition: opacity 400ms ease;
+}
+
+.still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gone {
+  opacity: 0;
+}

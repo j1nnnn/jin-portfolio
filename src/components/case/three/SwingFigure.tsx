@@ -91,13 +91,23 @@ function Figure({ progress, reduced }: { progress: RefObject<number>; reduced: b
   );
 }
 
-export default function SwingFigure({ progress, reduced }: { progress: RefObject<number>; reduced: boolean }) {
+/** `onReady` fires once the canvas is created, so a still standing in for it can go. */
+export default function SwingFigure({
+  progress,
+  reduced,
+  onReady,
+}: {
+  progress: RefObject<number>;
+  reduced: boolean;
+  onReady?: () => void;
+}) {
   return (
     <Canvas
       camera={{ position: [0, 0.05, 3.5], fov: 40 }}
       dpr={[1, 2]}
       frameloop={reduced ? "demand" : "always"}
       gl={{ antialias: true, alpha: true }}
+      onCreated={() => onReady?.()}
     >
       <Figure progress={progress} reduced={reduced} />
     </Canvas>
