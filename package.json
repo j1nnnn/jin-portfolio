@@ -8,6 +8,7 @@
     "build": "next build",
     "guard": "node scripts/deploy-guard.mjs",
     "deploy": "node scripts/deploy-cloudflare.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs"
