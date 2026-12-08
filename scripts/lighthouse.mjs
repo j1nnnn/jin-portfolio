@@ -14,7 +14,13 @@ import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const BASE_PATH = "/reactportfolio";
+/**
+ * The base path the export was built under: the path in the build's SITE_URL, else none (the
+ * Cloudflare site's root). Same rule as src/content/site.ts and the deploy guard (ADR 0005).
+ */
+export const basePathFor = (siteUrl) =>
+  siteUrl ? new URL(siteUrl).pathname.replace(/\/+$/, "") : "";
+const BASE_PATH = basePathFor(process.env.SITE_URL);
 const LIGHTHOUSE = "lighthouse@12";
 export const PAGES = ["/", "/work/jepa"];
 export const FLOORS = { performance: 85, accessibility: 95 };
@@ -36,7 +42,7 @@ const TYPES = {
   ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2", ".pdf": "application/pdf",
 };
 
-/** Serves outDir the way GitHub Pages does: under the base path, with .html and index.html fallbacks. */
+/** Serves outDir the way the host does: under the base path, with .html and index.html fallbacks. */
 const serve = (outDir) =>
   new Promise((done) => {
     const server = createServer((req, res) => {
