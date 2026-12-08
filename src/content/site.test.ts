@@ -12,9 +12,9 @@ afterEach(() => vi.unstubAllEnvs());
 describe("the site's address", () => {
   it("is the Cloudflare site, at its root, when the build sets no SITE_URL", async () => {
     const site = await siteBuiltFor(undefined);
-    expect(site.SITE_URL).toBe("https://reactportfolio.jinnnn-dev.workers.dev/");
+    expect(site.SITE_URL).toBe("https://jin-portfolio.jinnnn-dev.workers.dev/");
     expect(site.BASE_PATH).toBe("");
-    expect(site.SITE_ORIGIN).toBe("https://reactportfolio.jinnnn-dev.workers.dev");
+    expect(site.SITE_ORIGIN).toBe("https://jin-portfolio.jinnnn-dev.workers.dev");
     expect(site.contact.resumePath).toBe("/resume.pdf");
   });
 

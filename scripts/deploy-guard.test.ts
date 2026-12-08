@@ -9,7 +9,7 @@ import { PERSONAL_LINE_PLACEHOLDER, PHOTO_PLACEHOLDER } from "../src/content/per
 // Seam B: the deploy guard run over a built export. goodExport() is a minimal export that passes every
 // check; each test breaks one thing and expects the guard to name it.
 const GUARD = resolve("scripts/deploy-guard.mjs");
-const SITE = "https://reactportfolio.jinnnn-dev.workers.dev/";
+const SITE = "https://jin-portfolio.jinnnn-dev.workers.dev/";
 
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; object-src &#x27;none&#x27;"/>`;
 const previewTags = (url: string) =>

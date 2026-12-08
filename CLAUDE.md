@@ -6,7 +6,7 @@ Before designing or building any UI, read `docs/design/references.md`: Jin's des
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on j1nnnn/reactportfolio (public). See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on j1nnnn/jin-portfolio (public). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

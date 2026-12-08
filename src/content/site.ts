@@ -1,7 +1,7 @@
 // Site-wide copy. Facts about Jin come only from cv.md / article-digest.md (career-ops).
 
 /** Where the site is served (Cloudflare, ADR 0005) when the build sets no SITE_URL. */
-export const DEFAULT_SITE_URL = "https://reactportfolio.jinnnn-dev.workers.dev/";
+export const DEFAULT_SITE_URL = "https://jin-portfolio.jinnnn-dev.workers.dev/";
 
 // The build's SITE_URL, if set (another host or a custom domain), decides the origin and the base
 // path instead. next.config.ts inlines it, so server and browser code read the same value.
