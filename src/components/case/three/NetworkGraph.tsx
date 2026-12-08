@@ -83,9 +83,15 @@ function Graph({ reduced }: { reduced: boolean }) {
   );
 }
 
-export default function NetworkGraph({ reduced }: { reduced: boolean }) {
+/** `onReady` fires once the canvas is created, so a still standing in for it can go. */
+export default function NetworkGraph({ reduced, onReady }: { reduced: boolean; onReady?: () => void }) {
   return (
-    <Canvas camera={{ position: [0, 0, 9], fov: 50 }} dpr={[1, 2]} frameloop={reduced ? "demand" : "always"}>
+    <Canvas
+      camera={{ position: [0, 0, 9], fov: 50 }}
+      dpr={[1, 2]}
+      frameloop={reduced ? "demand" : "always"}
+      onCreated={() => onReady?.()}
+    >
       <Graph reduced={reduced} />
     </Canvas>
   );

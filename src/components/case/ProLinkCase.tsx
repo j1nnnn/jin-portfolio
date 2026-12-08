@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { ContactSection } from "@/components/ContactSection";
 import type { Project } from "@/content/projects";
+import { BASE_PATH } from "@/content/site";
+import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { PHASES } from "./three/swingPoses";
 import c from "./case.module.css";
@@ -36,6 +38,9 @@ export function ProLinkCase({ project, reduced }: { project: Project; reduced: b
   const track = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [phase, setPhase] = useState(0);
+  // The swing figure is three.js: it loads on the visitor's first move, behind a still of it (ADR 0002).
+  const awake = useFirstInteraction();
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     if (reduced) return;
@@ -57,7 +62,11 @@ export function ProLinkCase({ project, reduced }: { project: Project; reduced: b
         <section ref={track} className={reduced ? s.trackStatic : s.track} aria-label={`How ${project.name} works`}>
           <div className={s.stage}>
             <div className={s.figure} aria-hidden="true">
-              <SwingFigure progress={progress} reduced={reduced} />
+              <picture className={live ? `${s.still} ${s.gone}` : s.still}>
+                <source media="(max-aspect-ratio: 1/1)" srcSet={`${BASE_PATH}/case/prolink-figure-phone.webp`} />
+                <img src={`${BASE_PATH}/case/prolink-figure-desktop.webp`} alt="" />
+              </picture>
+              {awake && <SwingFigure progress={progress} reduced={reduced} onReady={() => setLive(true)} />}
             </div>
             <div className={s.copy}>
               <p className={c.kicker}>{project.status}</p>

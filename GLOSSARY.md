@@ -3,7 +3,7 @@
 - **Visitor**: anyone reading the site; usually a recruiter or hiring manager, often on a phone.
 - **Island**: the home page's 3D scene, a low-poly island holding one building per featured project.
 - **Island still**: a photo of the island that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live island loads and the still fades out.
-- **Case still**: on a case study, a photo of the project's building (and, for the patent, of its liquid metal) that stands in for the live 3D until the visitor first moves, like the island still.
+- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the Software Factory's graph) that stands in for the live 3D until the visitor first moves, like the island still.
 - **Building**: a featured project's object on the island. Selecting it opens the project card.
 - **Project card**: the panel that opens when a building is selected: name, status, one-line summary, link to the case study.
 - **Featured work**: the six headline projects (Pro-Link AI, Software Factory, JEPA, TurfGame, Claude API agent, the patent).

@@ -15,9 +15,23 @@ vi.mock("@/components/case/three/LiquidMetal", () => ({
     return <div data-testid="liquid-metal" />;
   },
 }));
+vi.mock("@/components/case/three/SwingFigure", () => ({
+  default: ({ onReady }: { onReady?: () => void }) => {
+    queueMicrotask(() => onReady?.());
+    return <div data-testid="swing-figure" />;
+  },
+}));
+vi.mock("@/components/case/three/NetworkGraph", () => ({
+  default: ({ onReady }: { onReady?: () => void }) => {
+    queueMicrotask(() => onReady?.());
+    return <div data-testid="network-graph" />;
+  },
+}));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 let ShowcaseCase: typeof import("@/components/case/ShowcaseCase").ShowcaseCase;
+let ProLinkCase: typeof import("@/components/case/ProLinkCase").ProLinkCase;
+let FactoryCase: typeof import("@/components/case/FactoryCase").FactoryCase;
 const project = (id: string) => projects.find((p) => p.id === id)!;
 const stills = (container: HTMLElement) => [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
 
@@ -26,6 +40,8 @@ describe("a case study's hero", () => {
   beforeEach(async () => {
     vi.resetModules();
     ({ ShowcaseCase } = await import("@/components/case/ShowcaseCase"));
+    ({ ProLinkCase } = await import("@/components/case/ProLinkCase"));
+    ({ FactoryCase } = await import("@/components/case/FactoryCase"));
   });
 
   it("shows a still of the project's building until the visitor's first move, then the live one", async () => {
@@ -47,5 +63,28 @@ describe("a case study's hero", () => {
 
     act(() => void window.dispatchEvent(new Event("scroll")));
     expect(await screen.findByTestId("liquid-metal")).toBeInTheDocument();
+  });
+
+  it("holds Pro-Link AI's swing figure back behind a still of it", async () => {
+    const { container } = render(<ProLinkCase project={project("prolink")} reduced={false} />);
+    expect(screen.queryByTestId("swing-figure")).not.toBeInTheDocument();
+    expect(stills(container)).toContain("/case/prolink-figure-desktop.webp");
+    const still = container.querySelector('img[src="/case/prolink-figure-desktop.webp"]')!.closest("picture")!;
+    expect(still.querySelector("source")?.getAttribute("srcset")).toBe("/case/prolink-figure-phone.webp");
+
+    act(() => void window.dispatchEvent(new Event("pointerdown")));
+    expect(await screen.findByTestId("swing-figure")).toBeInTheDocument();
+    await vi.waitFor(() => expect(still).toHaveClass("gone"));
+  });
+
+  it("holds the Software Factory's network graph back behind a still of it", async () => {
+    const { container } = render(<FactoryCase project={project("factory")} reduced={false} />);
+    expect(screen.queryByTestId("network-graph")).not.toBeInTheDocument();
+    expect(stills(container)).toContain("/case/factory-graph-desktop.webp");
+    const still = container.querySelector('img[src="/case/factory-graph-desktop.webp"]')!.closest("picture")!;
+
+    act(() => void window.dispatchEvent(new Event("keydown")));
+    expect(await screen.findByTestId("network-graph")).toBeInTheDocument();
+    await vi.waitFor(() => expect(still).toHaveClass("gone"));
   });
 });

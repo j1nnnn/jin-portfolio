@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { ContactSection } from "@/components/ContactSection";
 import type { Project } from "@/content/projects";
+import { BASE_PATH } from "@/content/site";
+import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import c from "./case.module.css";
 import s from "./FactoryCase.module.css";
@@ -33,6 +35,9 @@ const PAUSE_LINES = 5; // how long the finished run stays up before the replay s
 /** Software Factory (ADR 0002): direction C's control room. */
 export function FactoryCase({ project, reduced }: { project: Project; reduced: boolean }) {
   const [shown, setShown] = useState(reduced ? RUN.length : 0);
+  // The graph is three.js: it loads on the visitor's first move, behind a still of it (ADR 0002).
+  const awake = useFirstInteraction();
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     if (reduced) {
@@ -51,7 +56,11 @@ export function FactoryCase({ project, reduced }: { project: Project; reduced: b
     <>
       <CaseHeader project={project} />
       <div className={s.graph} aria-hidden="true">
-        <NetworkGraph reduced={reduced} />
+        <picture className={live ? `${s.still} ${s.gone}` : s.still}>
+          <source media="(max-aspect-ratio: 1/1)" srcSet={`${BASE_PATH}/case/factory-graph-phone.webp`} />
+          <img src={`${BASE_PATH}/case/factory-graph-desktop.webp`} alt="" />
+        </picture>
+        {awake && <NetworkGraph reduced={reduced} onReady={() => setLive(true)} />}
       </div>
       <main>
         <section className={s.hero}>
