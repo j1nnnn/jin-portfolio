@@ -40,3 +40,12 @@ The JEPA check after the home fix showed why `/work/jepa` stayed near 67: the pa
 - Result on the local check: `/work/jepa` 67 → 79 (median of 3; 78–98), blocking time ~230–330 ms → ~50 ms. Observed LCP is 140 ms (the still paints at once, under the intro); the simulated LCP of ~5.5 s is the same framework-JS charge that holds the home page near 80.
 - Retake the stills when a building or the patent's shader changes: the building at 780×1688 (the model box, intro skipped with Escape) and the shader with the text hidden at 780×1688 and 1440×900, saved as WebP.
 - Pro-Link AI's swing figure (`SwingFigure`) and Software Factory's graph (`NetworkGraph`) wait the same way, behind a phone and a desktop still each (`public/case/prolink-figure-*`, `factory-graph-*`), taken at 780×1688 and 1440×900 with the text hidden and the box at full opacity. No case study loads three.js before the visitor's first move.
+
+## Update 2026-12-08: case study text is server-rendered (SOF-400)
+
+Lighthouse's simulated LCP charges every request started before the first paint, and the CPU time spent hydrating what they load. `CaseStudy` was a client component, so every case page shipped all nine projects' text and hydrated the whole page.
+
+- `CaseStudy`, the three case layouts and `CaseParts` are server components. Their text ships as HTML with no JavaScript.
+- The client islands are the bar (`SiteNav`), the particle intro (`CaseIntro`), and the live pieces: `ShowcaseModel` and `PatentShader` (`ShowcaseHero.tsx`), `SwingTrack` (`ProLinkSwing.tsx`), and `FactoryGraph` and `FactoryRun` (`FactoryLive.tsx`). Each island reads the motion setting itself and takes plain strings, never a `Project`, so `content/projects` stays on the server.
+- Keep it that way: an import of `content/projects` (other than a type) in a `"use client"` file puts every project's text back into every case page.
+- Result on the local check (median of 3, alternating with master): LCP 80–150 ms lower on `/work/jepa`, `/work/pro-link-ai` and `/work/software-factory`, but the scores barely move (79→79, 78→79, 77→77). The page still hydrates, and hydration starts the home-page prefetch and the favicon before the first paint. With those two gone, server rendering is worth about 1 point (`/work/jepa` 80→81).

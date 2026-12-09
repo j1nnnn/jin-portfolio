@@ -1,21 +1,18 @@
-"use client";
-
-import { useState } from "react";
-import { ParticleIntro } from "@/components/intro/ParticleIntro";
 import { SiteNav } from "@/components/SiteNav";
 import { bySlug } from "@/content/projects";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { CaseIntro } from "./CaseIntro";
 import { FactoryCase } from "./FactoryCase";
 import { ProLinkCase } from "./ProLinkCase";
 import { ShowcaseCase } from "./ShowcaseCase";
 import s from "./case.module.css";
 
-/** A case study (ADR 0002): one project, in its own theme, opened by its particle intro. */
+/**
+ * A case study (ADR 0002): one project, in its own theme, opened by its particle intro. Rendered on the
+ * server: its text ships no JavaScript, and only the intro, the bar and the live pieces are client islands.
+ */
 export function CaseStudy({ slug }: { slug: string }) {
   const project = bySlug(slug)!;
   const t = project.theme;
-  const reduced = useReducedMotion();
-  const [introDone, setIntroDone] = useState(false);
 
   return (
     <div
@@ -23,13 +20,10 @@ export function CaseStudy({ slug }: { slug: string }) {
       style={{ "--bg": t.bg, "--ink": t.ink, "--muted": t.muted, "--accent": t.accent, "--panel": t.panel } as React.CSSProperties}
     >
       <SiteNav />
-      {!reduced && !introDone && (
-        <ParticleIntro key={slug} word={project.introWord} bg={t.bg} color={t.accent} onDone={() => setIntroDone(true)} />
-      )}
-      {project.id === "prolink" && <ProLinkCase project={project} reduced={reduced} />}
-      {project.id === "factory" && <FactoryCase project={project} reduced={reduced} />}
-      {project.id !== "prolink" && project.id !== "factory" && <ShowcaseCase project={project} reduced={reduced} />}
+      <CaseIntro key={slug} word={project.introWord} bg={t.bg} color={t.accent} />
+      {project.id === "prolink" && <ProLinkCase project={project} />}
+      {project.id === "factory" && <FactoryCase project={project} />}
+      {project.id !== "prolink" && project.id !== "factory" && <ShowcaseCase project={project} />}
     </div>
   );
 }
-
