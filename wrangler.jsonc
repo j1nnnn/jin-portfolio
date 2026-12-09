@@ -5,6 +5,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jin-portfolio",
   "compatibility_date": "2026-12-01",
+  // Versions uploaded with `npm run deploy -- --preview <name>` get their own address (SOF-400).
+  "preview_urls": true,
   "assets": {
     "directory": "./out",
     // Next writes work/jepa.html; the sitemap's URLs have no trailing slash.
