@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { previewMetadata } from "@/content/previews";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+// Archivo, cut to what the site draws: Google's latin file limited to weights 700-900 and widths
+// 100-125% (90 KB to 44 KB), since the first paint waits on it (SOF-400). Need a lighter weight or
+// another width? Re-cut it from the full font (fonts/README.md).
+const archivo = localFont({
+  src: "./fonts/archivo-latin-700-900.woff2",
+  weight: "700 900",
+  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
+  variable: "--font-archivo",
+});
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex" });
 // Software Factory theme (direction C): serif title, mono console.
 // Not preloaded: only that case study uses them, so every other page would download them for nothing.
