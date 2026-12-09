@@ -87,4 +87,26 @@ describe("a case study's hero", () => {
     expect(await screen.findByTestId("network-graph")).toBeInTheDocument();
     await vi.waitFor(() => expect(still).toHaveClass("gone"));
   });
+
+  it("shows the Software Factory's finished run until the visitor's first move, then replays it", () => {
+    vi.useFakeTimers();
+    try {
+      render(<FactoryCase project={project("factory")} />);
+      const run = screen.getByRole("figure", { name: /ticket's run/ });
+      const stage = () => screen.getByRole("list", { name: "Pipeline stages" }).querySelector('[aria-current="step"]')?.textContent;
+      expect(run).toHaveTextContent("draft PR opened for review");
+      expect(stage()).toBe("Draft PR");
+
+      // Nothing replays while the page loads: no re-render until the visitor moves.
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(run).toHaveTextContent("draft PR opened for review");
+
+      act(() => void window.dispatchEvent(new Event("pointermove")));
+      act(() => void vi.advanceTimersByTime(700));
+      expect(run).not.toHaveTextContent("draft PR opened for review");
+      expect(run).toHaveTextContent("$ factory run --next");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
