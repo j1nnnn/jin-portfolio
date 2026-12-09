@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { previewMetadata } from "@/content/previews";
 import { site } from "@/content/site";
@@ -15,10 +15,22 @@ const archivo = localFont({
   variable: "--font-archivo",
 });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex" });
-// Software Factory theme (direction C): serif title, mono console.
-// Not preloaded: only that case study uses them, so every other page would download them for nothing.
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument", preload: false });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", preload: false });
+// Software Factory theme (direction C): serif title, mono console, cut like Archivo (SOF-400). The console is
+// that page's largest paint, so its first paint waits on the mono font. JetBrains Mono keeps weight 400 only
+// (40 KB to 21 KB); Instrument Serif, which draws only the title, keeps ASCII and typographic punctuation
+// (15 KB to 10 KB). Not preloaded: only that case study uses them.
+const instrument = localFont({
+  src: "./fonts/instrument-serif-ascii-400.woff2",
+  weight: "400",
+  variable: "--font-instrument",
+  preload: false,
+});
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin-400.woff2",
+  weight: "400",
+  variable: "--font-jetbrains",
+  preload: false,
+});
 
 const description = `${site.identity}. ${site.subline}.`;
 const preview = previewMetadata("home.png", site.name);
