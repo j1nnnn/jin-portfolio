@@ -17,6 +17,15 @@ const SAFETY_MS = 4500;
  */
 export function ParticleIntro({ word, bg, color, onDone }: { word: string; bg: string; color: string; onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
+  // The overlay shows at once; the particles start once the page has loaded. Started while it loads, their
+  // start-up landed inside React's hydration, which Lighthouse charged to the page's largest paint (SOF-400).
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const go = () => setLoaded(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, []);
   const done = useRef(onDone);
   done.current = onDone;
 
@@ -43,7 +52,7 @@ export function ParticleIntro({ word, bg, color, onDone }: { word: string; bg: s
       style={{ "--intro-bg": bg, "--intro-ink": color, "--intro-fade": `${FADE}s` } as React.CSSProperties}
     >
       <div className={s.field} aria-hidden="true">
-        <ParticleField word={word} color={color} onBurst={() => setLeaving(true)} />
+        {loaded && <ParticleField word={word} color={color} onBurst={() => setLeaving(true)} />}
       </div>
       <button type="button" className={s.skip} onClick={() => done.current()}>
         Skip intro
