@@ -45,7 +45,7 @@ describe("a case study's hero", () => {
   });
 
   it("shows a still of the project's building until the visitor's first move, then the live one", async () => {
-    const { container } = render(<ShowcaseCase project={project("jepa")} reduced={false} />);
+    const { container } = render(<ShowcaseCase project={project("jepa")} />);
     expect(screen.queryByTestId("building-showcase")).not.toBeInTheDocument();
     expect(stills(container)).toContain("/case/jepa-building.webp");
     const still = container.querySelector('img[src="/case/jepa-building.webp"]')!.closest("picture, div")!;
@@ -57,7 +57,7 @@ describe("a case study's hero", () => {
   });
 
   it("holds the patent's liquid metal back too, behind a still of it", async () => {
-    const { container } = render(<ShowcaseCase project={project("patent")} reduced={false} />);
+    const { container } = render(<ShowcaseCase project={project("patent")} />);
     expect(screen.queryByTestId("liquid-metal")).not.toBeInTheDocument();
     expect(stills(container)).toContain("/case/patent-shader-desktop.webp");
 
@@ -66,7 +66,7 @@ describe("a case study's hero", () => {
   });
 
   it("holds Pro-Link AI's swing figure back behind a still of it", async () => {
-    const { container } = render(<ProLinkCase project={project("prolink")} reduced={false} />);
+    const { container } = render(<ProLinkCase project={project("prolink")} />);
     expect(screen.queryByTestId("swing-figure")).not.toBeInTheDocument();
     expect(stills(container)).toContain("/case/prolink-figure-desktop.webp");
     const still = container.querySelector('img[src="/case/prolink-figure-desktop.webp"]')!.closest("picture")!;
@@ -78,7 +78,7 @@ describe("a case study's hero", () => {
   });
 
   it("holds the Software Factory's network graph back behind a still of it", async () => {
-    const { container } = render(<FactoryCase project={project("factory")} reduced={false} />);
+    const { container } = render(<FactoryCase project={project("factory")} />);
     expect(screen.queryByTestId("network-graph")).not.toBeInTheDocument();
     expect(stills(container)).toContain("/case/factory-graph-desktop.webp");
     const still = container.querySelector('img[src="/case/factory-graph-desktop.webp"]')!.closest("picture")!;
