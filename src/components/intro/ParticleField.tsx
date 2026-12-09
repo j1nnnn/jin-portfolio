@@ -15,7 +15,8 @@ function sampleWord(word: string, family: string): Float32Array {
   const c = document.createElement("canvas");
   c.width = 1600;
   c.height = 360;
-  const ctx = c.getContext("2d");
+  // Read back on the CPU: one getImageData of 1600x360 from a GPU canvas is a slow copy.
+  const ctx = c.getContext("2d", { willReadFrequently: true });
   if (!ctx) return new Float32Array(0);
   (ctx as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = "expanded";
   let size = 240;
@@ -56,9 +57,11 @@ export default function ParticleField({ word, color, onBurst }: { word: string; 
     };
     window.addEventListener("pointermove", onMove);
 
-    document.fonts.ready.then(() => {
+    // Wait for Archivo only, not document.fonts.ready: that waits for every font on the page, and on
+    // Software Factory its late fonts put this sampling inside React's hydration task (SOF-400).
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "sans-serif";
+    document.fonts.load(`900 240px ${family}`).then(() => {
       if (!alive) return;
-      const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "sans-serif";
       const points = sampleWord(word, family);
       if (!points.length) return;
       const p = createParticles(points, COUNT);
