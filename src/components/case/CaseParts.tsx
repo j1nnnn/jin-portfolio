@@ -8,7 +8,8 @@ import s from "./case.module.css";
 export function CaseHeader({ project }: { project: Project }) {
   return (
     <header className={s.header}>
-      <Link href={`/?focus=${project.slug}`} className={s.back}>
+      {/* No prefetch: it would load the home page's code before this page's first paint (SOF-400). */}
+      <Link href={`/?focus=${project.slug}`} className={s.back} prefetch={false}>
         ← Back to the island
       </Link>
       <span className={s.headerName}>{project.name}</span>

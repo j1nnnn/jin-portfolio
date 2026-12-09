@@ -140,7 +140,8 @@ export function SiteNav({ home = false }: { home?: boolean }) {
                 {label}
               </a>
             ) : (
-              <Link href={`/#${id}`} className={s.link} onClick={() => choose(id)}>
+              // No prefetch: it would load the home page's code before this page's first paint (SOF-400).
+              <Link href={`/#${id}`} className={s.link} prefetch={false} onClick={() => choose(id)}>
                 {label}
               </Link>
             )}
