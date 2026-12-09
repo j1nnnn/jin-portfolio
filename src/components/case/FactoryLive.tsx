@@ -47,20 +47,24 @@ const STAGES = ["Ticket", "Triage", "Sandbox", "Worker", "Verify", "Secret scan"
 const LINE_MS = 650;
 const PAUSE_LINES = 5; // how long the finished run stays up before the replay starts again
 
-/** The console replaying one ticket's run, and the pipeline rail that follows it. */
+/**
+ * The console replaying one ticket's run, and the pipeline rail that follows it. It opens on the finished
+ * run and starts replaying on the visitor's first move, so nothing re-renders while the page loads (SOF-400).
+ */
 export function FactoryRun() {
   const reduced = useReducedMotion();
-  const [shown, setShown] = useState(reduced ? RUN.length : 0);
+  const awake = useFirstInteraction();
+  const [shown, setShown] = useState(RUN.length);
 
   useEffect(() => {
-    if (reduced) {
-      setShown(RUN.length);
-      return;
-    }
+    if (reduced || !awake) return;
     setShown(0);
     const id = setInterval(() => setShown((n) => (n >= RUN.length + PAUSE_LINES ? 0 : n + 1)), LINE_MS);
-    return () => clearInterval(id);
-  }, [reduced]);
+    return () => {
+      clearInterval(id);
+      setShown(RUN.length);
+    };
+  }, [reduced, awake]);
 
   const visible = RUN.slice(0, Math.min(shown, RUN.length));
   const stage = visible.length ? visible[visible.length - 1].stage : -1;
