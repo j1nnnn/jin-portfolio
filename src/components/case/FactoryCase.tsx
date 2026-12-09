@@ -1,14 +1,32 @@
+import { preload } from "react-dom";
 import { ContactSection } from "@/components/ContactSection";
 import type { Project } from "@/content/projects";
+import { BASE_PATH } from "@/content/site";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { FactoryGraph, FactoryRun } from "./FactoryLive";
 import c from "./case.module.css";
 import s from "./FactoryCase.module.css";
 
+// Direction C's own fonts: a serif title and a mono console, cut to what this page draws (public/fonts/README.md).
+// They load and preload on this page only. The console is its largest paint, so it must not wait for a font
+// found late in the CSS (SOF-400); next/font would preload them on every case study, which share this route.
+// The fallbacks are the size-adjusted ones next/font generated, so a slow font doesn't shift the layout.
+const MONO = `${BASE_PATH}/fonts/jetbrains-mono-latin-400.woff2`;
+const SERIF = `${BASE_PATH}/fonts/instrument-serif-ascii-400.woff2`;
+const FONTS = `
+@font-face{font-family:jetbrains;src:url(${MONO}) format("woff2");font-display:swap;font-weight:400}
+@font-face{font-family:"jetbrains Fallback";src:local(Arial);ascent-override:77.57%;descent-override:22.82%;line-gap-override:0%;size-adjust:131.49%}
+@font-face{font-family:instrument;src:url(${SERIF}) format("woff2");font-display:swap;font-weight:400}
+@font-face{font-family:"instrument Fallback";src:local(Arial);ascent-override:128.92%;descent-override:40.37%;line-gap-override:0%;size-adjust:76.79%}
+:root{--font-jetbrains:"jetbrains","jetbrains Fallback";--font-instrument:"instrument","instrument Fallback"}`;
+
 /** Software Factory (ADR 0002): direction C's control room. */
 export function FactoryCase({ project }: { project: Project }) {
+  preload(MONO, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  preload(SERIF, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <>
+      <style>{FONTS}</style>
       <CaseHeader project={project} />
       <FactoryGraph />
       <main>
