@@ -1,0 +1,30 @@
+{
+  "skillOverrides": {
+    "ai-research-analyst": "off",
+    "ai-workflow-architect": "off",
+    "business-growth-consultant": "off",
+    "ceo-advisor": "off",
+    "chief-content-officer": "off",
+    "landing-page-cro-expert": "off",
+    "marketing-campaign-planner": "off",
+    "newsletter-writer": "off",
+    "prompt-optimizer": "off",
+    "saas-idea-validator": "off",
+    "ux-product-auditor": "off",
+    "youtube-producer": "off"
+  },
+  "extraKnownMarketplaces": {
+    "jin-home": {
+      "source": {
+        "source": "github",
+        "repo": "j1nnnn/home"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "jin-core@jin-home": true,
+    "frontend-design@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true
+  }
+}
