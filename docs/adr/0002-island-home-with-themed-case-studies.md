@@ -49,3 +49,13 @@ Lighthouse's simulated LCP charges every request started before the first paint,
 - The client islands are the bar (`SiteNav`), the particle intro (`CaseIntro`), and the live pieces: `ShowcaseModel` and `PatentShader` (`ShowcaseHero.tsx`), `SwingTrack` (`ProLinkSwing.tsx`), and `FactoryGraph` and `FactoryRun` (`FactoryLive.tsx`). Each island reads the motion setting itself and takes plain strings, never a `Project`, so `content/projects` stays on the server.
 - Keep it that way: an import of `content/projects` (other than a type) in a `"use client"` file puts every project's text back into every case page.
 - Result on the local check (median of 3, alternating with master): LCP 80–150 ms lower on `/work/jepa`, `/work/pro-link-ai` and `/work/software-factory`, but the scores barely move (79→79, 78→79, 77→77). The page still hydrates, and hydration starts the home-page prefetch and the favicon before the first paint. With those two gone, server rendering is worth about 1 point (`/work/jepa` 80→81).
+
+## Update 2026-12-09: the intro's particles start once the page has loaded (SOF-400)
+
+Software Factory stayed at 84 live after its fonts and console were cut. Live previews (`npm run deploy -- --preview <name>`) showed why: with the intro removed it scored 87, 87, 80, against 84, 83, 85 as deployed. The intro's start-up ran inside React's hydration, before the console reached the screen, so Lighthouse charged it to the largest paint. React DOM's start-up was about 200 ms with the intro and about 70 ms without it.
+
+- `ParticleIntro` shows its overlay and Skip button at once, but mounts `ParticleField` only when the window has loaded (`document.readyState === "complete"`, or on `load`). The particles still form the project's name and burst as before.
+- `ParticleField` waits for the one face it draws (`document.fonts.load` of Archivo 900), not `document.fonts.ready`, which waits for every font on the page.
+- Keep `ParticleField` behind `next/dynamic` with `ssr: false`. Importing it directly was worse (81, 77, 84): a server-rendered canvas is hydrated with the rest of the page.
+- Trade-off: on a slow connection the overlay can stay plain until the page loads. The 4.5 s safety timer still runs from mount, so no visitor waits longer than before.
+- Result, live, median of 3: Software Factory 84 → 86 (86, 85, 86), with JEPA 88 and Pro-Link AI 87. Moving work until after `load` didn't lower blocking time on 2026-12-07; for the intro it lowers the largest paint, which is what the score was charging.
