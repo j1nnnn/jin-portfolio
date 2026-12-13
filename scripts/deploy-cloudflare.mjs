@@ -12,12 +12,18 @@
 // custom domain later, change it there, or set SITE_URL for one run.
 
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const dryRun = process.argv.includes("--dry-run");
 const previewAt = process.argv.indexOf("--preview");
 const preview = previewAt === -1 ? null : process.argv[previewAt + 1];
 if (previewAt !== -1 && !/^[a-z0-9-]+$/.test(preview ?? "")) {
   console.error("--preview needs a name of lowercase letters, digits and dashes");
+  process.exit(1);
+}
+// Preview addresses are off between measurements (wrangler.jsonc says why); an upload would have none.
+if (preview && !/"preview_urls":\s*true/.test(readFileSync("wrangler.jsonc", "utf8"))) {
+  console.error('--preview needs "preview_urls": true in wrangler.jsonc. Turning it on serves every past preview again.');
   process.exit(1);
 }
 function run(label, args) {

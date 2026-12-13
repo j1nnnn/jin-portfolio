@@ -5,8 +5,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jin-portfolio",
   "compatibility_date": "2026-12-01",
-  // Versions uploaded with `npm run deploy -- --preview <name>` get their own address (SOF-400).
-  "preview_urls": true,
+  // Off: Cloudflare can't delete an uploaded version, and turning this on serves every past version's
+  // preview address again, not just new ones. Turn it on only while measuring with
+  // `npm run deploy -- --preview <name>` (SOF-400), and off again after, with a normal deploy.
+  "preview_urls": false,
   "assets": {
     "directory": "./out",
     // Next writes work/jepa.html; the sitemap's URLs have no trailing slash.
