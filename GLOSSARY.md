@@ -11,7 +11,7 @@
 - **Theme**: a case study's colours, type and signature visual.
 - **Particle intro**: the title page that opens every case study: particles form the project's name, then burst to reveal the page. Drawn on a 2D canvas, not WebGL.
 - **Contact actions**: the three ways to reach Jin: Email, Download résumé, Book a call.
-- **Reduced-motion mode**: the calm version shown when the visitor's OS asks for less motion: no particle intro, no 3D animation, no scroll-driven motion, content in its final state.
+- **Reduced-motion mode**: the calm version, shown only when the visitor asks for it with `?motion=reduced` (remembered for the tab), never because of the OS motion setting (ADR 0003): no particle intro, no 3D animation, no scroll-driven motion, content in its final state.
 - **Deploy guard**: the check that runs over the built site before every deploy (pages exist, link previews present, links resolve, no phone number or blocked internal name).
 - **Blocked-name list**: the local, uncommitted list of internal names the deploy guard refuses to publish.
 - **Personal sections**: the home page sections about Jin himself rather than his featured work: About, then Experience, Skills and Other projects. Each is a station in the dive.
