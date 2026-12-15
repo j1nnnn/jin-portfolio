@@ -59,3 +59,11 @@ Software Factory stayed at 84 live after its fonts and console were cut. Live pr
 - Keep `ParticleField` behind `next/dynamic` with `ssr: false`. Importing it directly was worse (81, 77, 84): a server-rendered canvas is hydrated with the rest of the page.
 - Trade-off: on a slow connection the overlay can stay plain until the page loads. The 4.5 s safety timer still runs from mount, so no visitor waits longer than before.
 - Result, live, median of 3: Software Factory 84 → 86 (86, 85, 86), with JEPA 88 and Pro-Link AI 87. Moving work until after `load` didn't lower blocking time on 2026-12-07; for the intro it lowers the largest paint, which is what the score was charging.
+
+## Update 2026-12-15: four projects renamed to match Jin's résumé
+
+Software Factory, JEPA, Human In Tech Agent and Security Sweep are now AI Build Factory, Builder's Helm, HITM Agent and Defense Force, and the island lists its projects in the résumé's order. The sections above keep the old names, as they were written.
+
+- Each project keeps its `id`, `slug` and address, so old links still open.
+- The AI Build Factory's console still replays the first version, Software Factory, and is labelled that way: the first version and the 12-agent team are not one automated system.
+- The buildings, themes and stills are unchanged.

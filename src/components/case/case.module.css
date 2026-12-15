@@ -76,6 +76,7 @@
 .number {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end; /* every value starts at the top, however long its label is */
   gap: 8px;
   padding: 20px;
   border-radius: 16px;
@@ -125,6 +126,62 @@
   background: var(--accent);
 }
 
+/* A project that is several tools lists each one under its own name. */
+.part {
+  display: grid;
+  gap: 12px;
+}
+
+.part + .part {
+  margin-top: 14px;
+}
+
+.partTitle {
+  margin: 0;
+  font-family: var(--font-archivo), sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.why,
+.goal {
+  margin: 0;
+  max-width: 62ch;
+  font-size: clamp(19px, 1.8vw, 23px);
+  line-height: 1.55;
+}
+
+/* In the text's own colour: the accent on this page's background is under the 4.5:1 contrast minimum. */
+.why a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.credit {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.goal {
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.goalTag {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .tags {
   margin: 0;
   padding: 0;
@@ -165,6 +222,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 18px;
+}
+
+/* A single screen stays window-sized instead of filling the page. */
+.shots li:only-child {
+  max-width: 620px;
 }
 
 .shot {

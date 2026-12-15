@@ -20,7 +20,7 @@ const FONTS = `
 @font-face{font-family:"instrument Fallback";src:local(Arial);ascent-override:128.92%;descent-override:40.37%;line-gap-override:0%;size-adjust:76.79%}
 :root{--font-jetbrains:"jetbrains","jetbrains Fallback";--font-instrument:"instrument","instrument Fallback"}`;
 
-/** Software Factory (ADR 0002): direction C's control room. */
+/** AI Build Factory (ADR 0002): direction C's control room, replaying its first version, Software Factory. */
 export function FactoryCase({ project }: { project: Project }) {
   preload(MONO, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload(SERIF, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });

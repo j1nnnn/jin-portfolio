@@ -10,10 +10,10 @@ export const PERSONAL_LINE_PLACEHOLDER =
 
 export const about = {
   heading: "Hi, I'm Jin.",
-  /** Drafted with the career-ops agent from cv.md, trimmed to fit one laptop screen; approved by Jin (2026-11-13). */
+  /** Drafted with the career-ops agent from cv.md, trimmed to fit one laptop screen; approved by Jin (2026-11-13; second paragraph 2026-12-15). */
   intro: [
     "By day I'm a full-stack engineer at Wells Fargo, building investment software for financial advisors, from the UI and microservices down to the databases and the cloud, with an AI layer on top. I stepped in as my team's acting technical product owner and still design stories with our product owners, so I build close to the people who use it, and I brief senior leadership on release readiness every cycle.",
-    "Outside work I keep building, and two of my projects bring AI and automation into small businesses: Pro-Link AI, a coaching assistant a golf coach in South Korea uses at least twice a week to plan lessons, and a back-office agent that grows outreach for Human In Tech, my family's business. My software factory runs like an agile team on Linear, routing each ticket to the model and method that fit it.",
+    "Outside work I run the AI Build Factory, 12 Claude Code agents that plan, build and review software while I approve every merge, and use Builder's Helm, my personal AI system, to see software in 3D, learn and plan my day. I also bring AI and automation to small businesses: Pro-Link AI, which a golf coach in South Korea uses at least twice a week, and HITM Agent, the outreach agent for my family's business.",
   ],
   numbers: [
     { value: "4+", label: "years shipping production systems" },
@@ -168,6 +168,7 @@ export const skills: Skill[] = [
   { name: "C# / .NET", group: "Languages", proofs: ["turf"] },
   { name: "React", group: "Frontend", proofs: ["wf-engineer", "prolink", "citibike", "aurora", "humanintech"] },
   { name: "Next.js", group: "Frontend", proofs: ["prolink", "humanintech"] },
+  { name: "Three.js", group: "Frontend", proofs: ["jepa"] },
   { name: "deck.gl", group: "Frontend", proofs: ["citibike"] },
   { name: "Angular", group: "Frontend", proofs: ["wf-engineer"] },
   { name: "Micro-frontends", group: "Frontend", proofs: ["wf-engineer"] },
@@ -175,6 +176,7 @@ export const skills: Skill[] = [
   { name: "Kafka", group: "Backend", proofs: ["wf-engineer"] },
   { name: "FastAPI", group: "Backend", proofs: ["prolink"] },
   { name: "Cloudflare Workers", group: "Backend", proofs: ["prolink"] },
+  { name: "Docker", group: "Backend", proofs: ["factory"] },
   { name: "Google Apps Script", group: "Backend", proofs: ["hitagent"] },
   { name: "MongoDB", group: "Data", proofs: ["wf-engineer", "wf-analyst"] },
   { name: "Data pipelines", group: "Data", proofs: ["citibike"] },
@@ -182,7 +184,7 @@ export const skills: Skill[] = [
   { name: "Playwright", group: "Quality", proofs: ["wf-engineer"] },
   { name: "Release gates", group: "Quality", proofs: ["wf-engineer", "prolink"] },
   { name: "Deterministic simulation", group: "Quality", proofs: ["turf"] },
-  { name: "Security automation", group: "Quality", proofs: ["sweep", "jepa"] },
+  { name: "Security automation", group: "Quality", proofs: ["sweep"] },
   { name: "Product ownership", group: "Leadership", proofs: ["wf-engineer", "prolink"] },
   { name: "Cross-team leadership", group: "Leadership", proofs: ["wf-engineer"] },
 ];

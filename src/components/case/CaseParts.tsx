@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useId } from "react";
-import { projects, type Project } from "@/content/projects";
+import { projects, type BuiltPart, type Project } from "@/content/projects";
 import { BASE_PATH } from "@/content/site";
 import s from "./case.module.css";
 
@@ -30,10 +30,40 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/** The facts: numbers, what was built, stack. Content-driven, so every theme shares it. */
+/** One tool of a project that is several: its name, and the list that name labels. */
+function Part({ part, points }: BuiltPart) {
+  const id = useId();
+  return (
+    <div className={s.part}>
+      <h3 id={id} className={s.partTitle}>
+        {part}
+      </h3>
+      <ul className={s.built} aria-labelledby={id}>
+        {points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The facts: why, numbers, what was built, stack. Content-driven, so every theme shares it. */
 export function CaseFacts({ project, builtTitle = "What I built" }: { project: Project; builtTitle?: string }) {
+  const points = project.built.filter((b) => typeof b === "string");
+  const parts = project.built.filter((b) => typeof b !== "string");
   return (
     <div className={s.facts}>
+      {project.why && (
+        <Block title="Why I built it">
+          <p className={s.why}>
+            {project.why.before}
+            <a href={project.why.link.href} target="_blank" rel="noopener noreferrer">
+              {project.why.link.label}
+            </a>
+            {project.why.after}
+          </p>
+        </Block>
+      )}
       {project.numbers.length > 0 && (
         <Block title="By the numbers">
           <dl className={s.numbers}>
@@ -47,12 +77,26 @@ export function CaseFacts({ project, builtTitle = "What I built" }: { project: P
         </Block>
       )}
       <Block title={builtTitle}>
-        <ul className={s.built}>
-          {project.built.map((b) => (
-            <li key={b}>{b}</li>
-          ))}
-        </ul>
+        {points.length > 0 && (
+          <ul className={s.built}>
+            {points.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        )}
+        {parts.map((b) => (
+          <Part key={b.part} {...b} />
+        ))}
+        {project.credit && <p className={s.credit}>{project.credit}</p>}
       </Block>
+      {project.goal && (
+        <Block title="The goal">
+          <p className={s.goal}>
+            <span className={s.goalTag}>Not built yet</span>
+            {project.goal}
+          </p>
+        </Block>
+      )}
       {project.stack.length > 0 && (
         <Block title="Stack">
           <ul className={s.tags}>

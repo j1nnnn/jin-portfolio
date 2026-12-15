@@ -1,6 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { projects } from "@/content/projects";
 import { track } from "@/lib/analytics";
 import { askForCalmVersion, setReducedMotion } from "@/test/setup";
 import Page from "./[slug]/page";
@@ -14,6 +15,8 @@ vi.mock("@/components/case/three/BuildingShowcase", () => ({ default: () => <div
 vi.mock("@/components/case/three/LiquidMetal", () => ({ default: () => <div data-testid="liquid-metal" /> }));
 vi.mock("@/components/intro/ParticleField", () => ({ default: () => <div data-testid="particle-field" /> }));
 
+const OLD_NAMES = /JEPA|Security Sweep|Human In Tech Agent/;
+
 async function visit(slug: string) {
   render(await Page({ params: Promise.resolve({ slug }) }));
 }
@@ -21,17 +24,17 @@ async function visit(slug: string) {
 describe("case study page", () => {
   it("tells the visitor what the project is and what Jin built", async () => {
     await visit("software-factory");
-    expect(screen.getByRole("heading", { level: 1, name: "Software Factory" })).toBeInTheDocument();
-    expect(screen.getByText("Personal, in use on my own repos: worker PRs reviewed and merged by me")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "AI Build Factory" })).toBeInTheDocument();
+    expect(screen.getByText("Personal, 2026 to present")).toBeInTheDocument();
 
     const built = screen.getByRole("region", { name: "What I built" });
-    expect(within(built).getByText("A clean-checkout verify step and a fail-closed secret scan before any draft PR is opened.")).toBeInTheDocument();
+    expect(within(built).getByText("Packaged to run in Docker Sandboxes, where one command starts all 12 agents.")).toBeInTheDocument();
 
     const numbers = screen.getByRole("region", { name: "By the numbers" });
-    expect(within(numbers).getByText("540+")).toBeInTheDocument();
-    expect(within(numbers).getByText("test functions")).toBeInTheDocument();
+    expect(within(numbers).getByText("16 of 16")).toBeInTheDocument();
+    expect(within(numbers).getByText("isolation checks passed")).toBeInTheDocument();
 
-    expect(within(screen.getByRole("region", { name: "Stack" })).getByText("Linear GraphQL")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Stack" })).getByText("Docker Sandboxes")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "← Back to the island" })).toHaveAttribute("href", "/?focus=software-factory");
   });
 
@@ -53,11 +56,11 @@ describe("case study page", () => {
   it("leads the visitor on to the next project, wrapping round after the last", async () => {
     await visit("patent");
     const next = screen.getByRole("navigation", { name: "Next project" });
-    expect(within(next).getByRole("link", { name: "Pro-Link AI" })).toHaveAttribute("href", "/work/pro-link-ai");
+    expect(within(next).getByRole("link", { name: "AI Build Factory" })).toHaveAttribute("href", "/work/software-factory");
   });
 
   it("offers the previous project, wrapping round from the first to the last", async () => {
-    await visit("pro-link-ai");
+    await visit("software-factory");
     const previous = screen.getByRole("navigation", { name: "Previous project" });
     expect(within(previous).getByRole("link", { name: "Patent US 12,470,530 B2" })).toHaveAttribute("href", "/work/patent");
   });
@@ -65,7 +68,7 @@ describe("case study page", () => {
   it("offers the project before this one as the previous project", async () => {
     await visit("jepa");
     const previous = screen.getByRole("navigation", { name: "Previous project" });
-    expect(within(previous).getByRole("link", { name: "Software Factory" })).toHaveAttribute("href", "/work/software-factory");
+    expect(within(previous).getByRole("link", { name: "AI Build Factory" })).toHaveAttribute("href", "/work/software-factory");
   });
 
   it.each([
@@ -105,6 +108,80 @@ describe("case study page", () => {
       expect(vi.mocked(track).mock.calls).toEqual([["email"], ["resume"], ["copy_email"]]);
     },
   );
+});
+
+describe("the names on Jin's résumé", () => {
+  // The old addresses keep working (2026-12-15); only what a visitor reads changed.
+  it.each([
+    ["software-factory", "AI Build Factory"],
+    ["jepa", "Builder's Helm"],
+    ["human-in-tech-agent", "HITM Agent"],
+    ["security-sweep", "Defense Force"],
+  ])("opens /work/%s under the name %s", async (slug, name) => {
+    await visit(slug);
+    expect(screen.getByRole("heading", { level: 1, name })).toBeInTheDocument();
+  });
+
+  it.each(projects.map((p) => p.slug))("shows no old name on /work/%s", async (slug) => {
+    await visit(slug);
+    expect(document.body.textContent).not.toMatch(OLD_NAMES);
+  });
+
+  it("mentions Software Factory only as the first version of the AI Build Factory", async () => {
+    const { otherProjects, experience, about } = await import("@/content/personal");
+    const strings: string[] = [];
+    JSON.stringify([projects, otherProjects, experience, about], (_, v) => {
+      if (typeof v === "string") strings.push(v);
+      return v;
+    });
+    const mentions = strings.filter((t) => t.includes("Software Factory"));
+    expect(mentions.length).toBeGreaterThan(0);
+    for (const t of mentions) expect(t).toMatch(/first version/i);
+  });
+});
+
+describe("what each renamed project says", () => {
+  it("shows why Jin built Defense Force before anything else, with the breach linked", async () => {
+    await visit("security-sweep");
+    const why = screen.getByRole("region", { name: "Why I built it" });
+    expect(why).toHaveTextContent(
+      "Security worried me from the first agents I built. Then came agent swarms, the Hugging Face breach in July 2026 and other attacks. Building software has become easy, so I think security is now the biggest concern.",
+    );
+    const link = within(why).getByRole("link", { name: "Hugging Face breach" });
+    expect(link).toHaveAttribute("href", "https://huggingface.co/blog/security-incident-july-2026");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    const numbers = screen.getByRole("region", { name: "By the numbers" });
+    expect(why.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("gives a reason only on Defense Force", async () => {
+    await visit("jepa");
+    expect(screen.queryByRole("region", { name: "Why I built it" })).not.toBeInTheDocument();
+  });
+
+  it("credits the setup the AI Build Factory was adapted from", async () => {
+    await visit("software-factory");
+    const built = screen.getByRole("region", { name: "What I built" });
+    expect(within(built).getByText("Adapted from another engineer's setup on OpenRig, an open-source framework.")).toBeInTheDocument();
+  });
+
+  it("tells the visitor which part of Builder's Helm does what", async () => {
+    await visit("jepa");
+    const built = screen.getByRole("region", { name: "What I built" });
+    expect(within(built).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "3D builder",
+      "Learning tool",
+      "Planner",
+    ]);
+    expect(within(built).getByRole("list", { name: "Planner" })).toHaveTextContent("checks in through GitHub issues");
+  });
+
+  it("labels where Builder's Helm is going as a goal, not as built", async () => {
+    await visit("jepa");
+    const goal = screen.getByRole("region", { name: "The goal" });
+    expect(goal).toHaveTextContent("Not built yet");
+    expect(goal).toHaveTextContent("The Helm runs on Claude today.");
+  });
 });
 
 describe("the navigation bar", () => {
@@ -180,8 +257,11 @@ describe("particle intro", () => {
 describe("screenshot slots", () => {
   it.each([
     ["pro-link-ai", "The live swing view, with the pose overlay and fault markers"],
-    ["software-factory", "A draft pull request opened by a worker, with its verify and secret-scan results"],
-    ["jepa", "A time-blocked daily plan, as a GitHub issue"],
+    ["software-factory", "The first version, Software Factory: a worker's draft pull request, with its verify and secret-scan results"],
+    ["jepa", "The 3D map of a project"],
+    ["jepa", "An interactive lesson in its lab"],
+    ["jepa", "The lesson library"],
+    ["security-sweep", "The command hub, with the fleet at sea (made-up findings)"],
   ])("shows the visitor what screens are coming on %s", async (slug, caption) => {
     await visit(slug);
     const screens = screen.getByRole("region", { name: "Screens" });
@@ -189,7 +269,7 @@ describe("screenshot slots", () => {
     expect(within(screens).getAllByText("Screenshot coming soon").length).toBeGreaterThan(0);
   });
 
-  it.each(["human-in-tech-agent", "security-sweep", "fantasy-forecast", "citi-bike-forecasting", "claude-api-agent", "patent"])("shows no slots on %s", async (slug) => {
+  it.each(["human-in-tech-agent", "fantasy-forecast", "citi-bike-forecasting", "claude-api-agent", "patent"])("shows no slots on %s", async (slug) => {
     await visit(slug);
     expect(screen.queryByRole("region", { name: "Screens" })).not.toBeInTheDocument();
   });
@@ -198,13 +278,13 @@ describe("screenshot slots", () => {
     const { byId } = await import("@/content/projects");
     const jepa = byId("jepa");
     const original = jepa.shots;
-    jepa.shots = [{ caption: "A time-blocked daily plan, as a GitHub issue", image: "/shots/jepa-plan.png" }];
+    jepa.shots = [{ caption: "The 3D map of a project", image: "/shots/helm-map.png" }];
     try {
       await visit("jepa");
       const screens = screen.getByRole("region", { name: "Screens" });
-      expect(within(screens).getByRole("img", { name: "A time-blocked daily plan, as a GitHub issue" })).toHaveAttribute(
+      expect(within(screens).getByRole("img", { name: "The 3D map of a project" })).toHaveAttribute(
         "src",
-        "/shots/jepa-plan.png", // a file in public/, served under the site's base path ("" at the root)
+        "/shots/helm-map.png", // a file in public/, served under the site's base path ("" at the root)
       );
       expect(within(screens).queryByText("Screenshot coming soon")).not.toBeInTheDocument();
     } finally {
@@ -245,13 +325,13 @@ describe("Pro-Link AI case study", () => {
   });
 });
 
-describe("Software Factory case study", () => {
+describe("AI Build Factory case study", () => {
   it("replays one ticket's run in a console while the pipeline marks its current stage", async () => {
     vi.useFakeTimers();
     try {
       await visit("software-factory");
-      const console_ = screen.getByRole("figure", { name: "Replay of one ticket's run through the factory (illustrative)" });
-      const rail = screen.getByRole("list", { name: "Pipeline stages" });
+      const console_ = screen.getByRole("figure", { name: "Replay of one ticket's run through the first version, Software Factory (illustrative)" });
+      const rail = screen.getByRole("list", { name: "The first version's pipeline" });
       expect(within(rail).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
         "Ticket", "Triage", "Sandbox", "Worker", "Verify", "Secret scan", "Draft PR",
       ]);
@@ -272,7 +352,7 @@ describe("Software Factory case study", () => {
   it("shows the whole run at once to a visitor who asks for the calm version", async () => {
     askForCalmVersion();
     await visit("software-factory");
-    const console_ = screen.getByRole("figure", { name: "Replay of one ticket's run through the factory (illustrative)" });
+    const console_ = screen.getByRole("figure", { name: "Replay of one ticket's run through the first version, Software Factory (illustrative)" });
     expect(console_).toHaveTextContent("pulled the next ticket from Linear");
     expect(console_).toHaveTextContent("cost and latency logged to the SQLite ledger");
   });

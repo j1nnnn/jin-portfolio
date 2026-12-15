@@ -9,7 +9,7 @@ import s from "./FactoryCase.module.css";
 
 const NetworkGraph = dynamic(() => import("./three/NetworkGraph"), { ssr: false });
 
-// The Software Factory case study's client islands; the text around them is server-rendered (ADR 0002).
+// The AI Build Factory case study's client islands; the text around them is server-rendered (ADR 0002).
 
 /** The graph behind the page. It is three.js: it loads on the visitor's first move, behind a still of it. */
 export function FactoryGraph() {
@@ -27,8 +27,8 @@ export function FactoryGraph() {
   );
 }
 
-// Each console line belongs to a pipeline stage. The lines restate cv.md's description of the
-// factory; they are illustrative, not captured output, and the console's label says so.
+// The console replays the first version, Software Factory, not the 12-agent team, and says so.
+// Each line belongs to a pipeline stage. The lines restate cv.md's description of the first version; they are illustrative, not captured output, and the console's label says so.
 const RUN: { stage: number; text: string }[] = [
   { stage: 0, text: "$ factory run --next" },
   { stage: 0, text: "› pulled the next ticket from Linear" },
@@ -71,19 +71,23 @@ export function FactoryRun() {
 
   return (
     <>
-      <figure className={s.console} aria-label="Replay of one ticket's run through the factory (illustrative)">
+      <figure className={s.console} aria-label="Replay of one ticket's run through the first version, Software Factory (illustrative)">
         <div className={s.bar} aria-hidden="true">
           <span />
           <span />
           <span />
-          <em>factory · ticket run</em>
+          <em>first version · Software Factory</em>
         </div>
         <pre className={s.body}>
           {visible.map((l) => l.text).join("\n")}
           <span className={s.cursor} aria-hidden="true" />
         </pre>
       </figure>
-      <ol className={s.rail} aria-label="Pipeline stages">
+      <div className={s.pipeline}>
+        <p id="pipeline-label" className={s.railLabel}>
+          The first version&apos;s pipeline
+        </p>
+        <ol className={s.rail} aria-labelledby="pipeline-label">
         {STAGES.map((name, i) => (
           <li
             key={name}
@@ -94,7 +98,8 @@ export function FactoryRun() {
             {name}
           </li>
         ))}
-      </ol>
+        </ol>
+      </div>
     </>
   );
 }

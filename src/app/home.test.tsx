@@ -133,7 +133,7 @@ describe("home page", () => {
     const about = screen.getByRole("region", { name: "About" });
     const intro = [
       "By day I'm a full-stack engineer at Wells Fargo, building investment software for financial advisors, from the UI and microservices down to the databases and the cloud, with an AI layer on top. I stepped in as my team's acting technical product owner and still design stories with our product owners, so I build close to the people who use it, and I brief senior leadership on release readiness every cycle.",
-      "Outside work I keep building, and two of my projects bring AI and automation into small businesses: Pro-Link AI, a coaching assistant a golf coach in South Korea uses at least twice a week to plan lessons, and a back-office agent that grows outreach for Human In Tech, my family's business. My software factory runs like an agile team on Linear, routing each ticket to the model and method that fit it.",
+      "Outside work I run the AI Build Factory, 12 Claude Code agents that plan, build and review software while I approve every merge, and use Builder's Helm, my personal AI system, to see software in 3D, learn and plan my day. I also bring AI and automation to small businesses: Pro-Link AI, which a golf coach in South Korea uses at least twice a week, and HITM Agent, the outreach agent for my family's business.",
     ].map((text) => within(about).getByText(text));
 
     const numbers = within(about).getByRole("list", { name: "Headline numbers" });
@@ -355,27 +355,33 @@ describe("home page", () => {
     render(<Home />);
     const featured = screen.getByRole("navigation", { name: "Featured work" });
     const names = within(featured).getAllByRole("button").map((b) => b.textContent);
-    // Jin's main projects (2026-11-15). The Wells Fargo agent and the patent keep pages, linked from Experience.
+    // Jin's main projects, in his résumé's names and order (2026-12-15). The Wells Fargo agent and the
+    // patent keep pages, linked from Experience.
     expect(names).toEqual([
+      "AI Build Factory",
+      "Builder's Helm",
       "Pro-Link AI",
-      "Software Factory",
-      "JEPA",
-      "Human In Tech Agent",
-      "Security Sweep",
+      "HITM Agent",
+      "Defense Force",
       "Fantasy Forecast",
       "Citi Bike demand forecasting",
     ]);
 
-    await user.click(within(featured).getByRole("button", { name: "Software Factory" }));
-    const card = screen.getByRole("region", { name: "Software Factory" });
-    expect(within(card).getByText("Personal, in use on my own repos: worker PRs reviewed and merged by me")).toBeInTheDocument();
+    await user.click(within(featured).getByRole("button", { name: "AI Build Factory" }));
+    const card = screen.getByRole("region", { name: "AI Build Factory" });
+    expect(within(card).getByText("Personal, 2026 to present")).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: "Read the case study" })).toHaveAttribute(
       "href",
       expect.stringMatching(/\/work\/software-factory$/),
     );
 
     await user.click(within(card).getByRole("button", { name: "Back to the island" }));
-    expect(screen.queryByRole("region", { name: "Software Factory" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "AI Build Factory" })).not.toBeInTheDocument();
+  });
+
+  it("shows none of the projects' old names", () => {
+    render(<Home />);
+    expect(document.body.textContent).not.toMatch(/JEPA|Security Sweep|Software Factory|Human In Tech Agent/);
   });
 
   it("opens a project when the visitor selects its building on the island", async () => {
@@ -383,7 +389,7 @@ describe("home page", () => {
     render(<Home />);
     // The canvas is aria-hidden (the chip row is its accessible twin), so reach it as a pointer would.
     await user.click(await screen.findByRole("button", { name: "Fake building: sweep", hidden: true }));
-    const card = screen.getByRole("region", { name: "Security Sweep" });
+    const card = screen.getByRole("region", { name: "Defense Force" });
     expect(within(card).getByText("Personal, in daily use since October 2026")).toBeInTheDocument();
   });
 
@@ -397,14 +403,14 @@ describe("home page", () => {
   it("takes a keyboard visitor to the card they opened, and back again with Escape", async () => {
     const user = userEvent.setup();
     render(<Home />);
-    const chip = screen.getByRole("button", { name: "JEPA" });
+    const chip = screen.getByRole("button", { name: "Builder's Helm" });
     chip.focus();
     await user.keyboard("{Enter}");
-    const card = screen.getByRole("region", { name: "JEPA" });
+    const card = screen.getByRole("region", { name: "Builder's Helm" });
     expect(card).toContainElement(document.activeElement as HTMLElement);
 
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("region", { name: "JEPA" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Builder's Helm" })).not.toBeInTheDocument();
     expect(chip).toHaveFocus();
   });
 
@@ -545,8 +551,8 @@ describe("home page", () => {
     const GROUPS = [
       ["AI & Agentic", ["Claude API", "Agentic workflows", "MCP servers", "Context engineering", "LLM evaluation", "RAG pipelines", "Computer vision"]],
       ["Languages", ["TypeScript", "Python", "Java", "C# / .NET"]],
-      ["Frontend", ["React", "Next.js", "deck.gl", "Angular", "Micro-frontends"]],
-      ["Backend", ["Spring Boot", "Kafka", "FastAPI", "Cloudflare Workers", "Google Apps Script"]],
+      ["Frontend", ["React", "Next.js", "Three.js", "deck.gl", "Angular", "Micro-frontends"]],
+      ["Backend", ["Spring Boot", "Kafka", "FastAPI", "Cloudflare Workers", "Docker", "Google Apps Script"]],
       ["Data", ["MongoDB", "Data pipelines", "Model backtesting"]],
       ["Quality", ["Playwright", "Release gates", "Deterministic simulation", "Security automation"]],
       ["Leadership", ["Product ownership", "Cross-team leadership"]],
@@ -591,7 +597,7 @@ describe("home page", () => {
       await user.hover(skillButton("Claude API"));
       expect(readout()).toEqual({
         name: "Claude API",
-        links: ["Wells Fargo · Software Engineer", "Pro-Link AI", "Software Factory"],
+        links: ["Wells Fargo · Software Engineer", "Pro-Link AI", "AI Build Factory"],
       });
 
       act(() => skillButton("RAG pipelines").focus());
@@ -605,8 +611,8 @@ describe("home page", () => {
       await user.hover(within(proofs).getByRole("button", { name: "TurfGame, proof" }));
       expect(readout()).toEqual({ name: "TurfGame", links: ["C# / .NET", "Deterministic simulation"] });
 
-      act(() => within(proofs).getByRole("button", { name: "Security Sweep, proof" }).focus());
-      expect(readout()).toEqual({ name: "Security Sweep", links: ["Python", "Security automation"] });
+      act(() => within(proofs).getByRole("button", { name: "Defense Force, proof" }).focus());
+      expect(readout()).toEqual({ name: "Defense Force", links: ["Python", "Security automation"] });
     });
 
     it("backs every skill with at least one proof, each naming a real entry", () => {
@@ -681,7 +687,7 @@ describe("home page", () => {
       await user.hover(skillButton("Claude API"));
       expect(readout()).toEqual({
         name: "Claude API",
-        links: ["Wells Fargo · Software Engineer", "Pro-Link AI", "Software Factory"],
+        links: ["Wells Fargo · Software Engineer", "Pro-Link AI", "AI Build Factory"],
       });
     });
 

@@ -6,7 +6,7 @@ import c from "./case.module.css";
 import s from "./ShowcaseCase.module.css";
 
 /**
- * Every case study but Pro-Link AI and Software Factory (ADR 0002). Each opens on its own building
+ * Every case study but Pro-Link AI and the AI Build Factory (ADR 0002). Each opens on its own building
  * from the island, enlarged and turning, in that project's colours. The patent sits on a
  * liquid-metal shader, a Rune-inspired effect.
  */

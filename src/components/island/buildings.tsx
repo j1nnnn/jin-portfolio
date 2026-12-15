@@ -156,7 +156,7 @@ export function ClockOffice({ reduced }: { reduced: boolean }) {
   );
 }
 
-/** Security Sweep: a lighthouse whose beam keeps sweeping. */
+/** Defense Force: a lighthouse whose beam keeps sweeping. */
 export function Lighthouse({ reduced }: { reduced: boolean }) {
   const beam = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
@@ -218,7 +218,7 @@ export function Court({ reduced }: { reduced: boolean }) {
   );
 }
 
-/** Human In Tech Agent: the business's office, its security camera panning and a mailbox for the drafts. */
+/** HITM Agent: the business's office, its security camera panning and a mailbox for the drafts. */
 export function CamOffice({ reduced }: { reduced: boolean }) {
   const cam = useRef<THREE.Group>(null);
   const flag = useRef<THREE.Mesh>(null);

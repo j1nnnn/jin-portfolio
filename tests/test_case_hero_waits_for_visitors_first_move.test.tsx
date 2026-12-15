@@ -77,7 +77,7 @@ describe("a case study's hero", () => {
     await vi.waitFor(() => expect(still).toHaveClass("gone"));
   });
 
-  it("holds the Software Factory's network graph back behind a still of it", async () => {
+  it("holds the AI Build Factory's network graph back behind a still of it", async () => {
     const { container } = render(<FactoryCase project={project("factory")} />);
     expect(screen.queryByTestId("network-graph")).not.toBeInTheDocument();
     expect(stills(container)).toContain("/case/factory-graph-desktop.webp");
@@ -88,12 +88,12 @@ describe("a case study's hero", () => {
     await vi.waitFor(() => expect(still).toHaveClass("gone"));
   });
 
-  it("shows the Software Factory's finished run until the visitor's first move, then replays it", () => {
+  it("shows the AI Build Factory's finished run until the visitor's first move, then replays it", () => {
     vi.useFakeTimers();
     try {
       render(<FactoryCase project={project("factory")} />);
       const run = screen.getByRole("figure", { name: /ticket's run/ });
-      const stage = () => screen.getByRole("list", { name: "Pipeline stages" }).querySelector('[aria-current="step"]')?.textContent;
+      const stage = () => screen.getByRole("list", { name: "The first version's pipeline" }).querySelector('[aria-current="step"]')?.textContent;
       expect(run).toHaveTextContent("draft PR opened for review");
       expect(stage()).toBe("Draft PR");
 
