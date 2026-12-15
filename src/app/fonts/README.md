@@ -13,7 +13,7 @@ python -m fontTools.varLib.instancer <archivo-latin>.woff2 wght=700:900 wdth=100
 
 then save `archivo.ttf` as WOFF2 (fontTools with `brotli`: `TTFont(...).flavor = "woff2"`).
 
-The two Software Factory fonts below are in `public/fonts/`, as plain files, so that page alone can preload them (`FactoryCase.tsx`, SOF-400).
+The two AI Build Factory fonts below are in `public/fonts/`, as plain files, so that page alone can preload them (`FactoryCase.tsx`, SOF-400).
 
 `jetbrains-mono-latin-400.woff2` is JetBrains Mono (Copyright 2020 The JetBrains Mono Project Authors, OFL 1.1): Google's latin file with `wght` pinned to 400, the only weight the Software Factory console uses (`instancer ... wght=400`).
 

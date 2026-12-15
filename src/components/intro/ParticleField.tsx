@@ -58,7 +58,7 @@ export default function ParticleField({ word, color, onBurst }: { word: string; 
     window.addEventListener("pointermove", onMove);
 
     // Wait for Archivo only, not document.fonts.ready: that waits for every font on the page, and on
-    // Software Factory its late fonts put this sampling inside React's hydration task (SOF-400).
+    // the AI Build Factory its late fonts put this sampling inside React's hydration task (SOF-400).
     const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo").trim() || "sans-serif";
     document.fonts.load(`900 240px ${family}`).then(() => {
       if (!alive) return;

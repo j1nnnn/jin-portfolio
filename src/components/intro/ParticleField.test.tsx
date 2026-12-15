@@ -36,7 +36,7 @@ describe("the particle intro", () => {
     document.documentElement.style.removeProperty("--font-archivo");
   });
 
-  // Software Factory's own fonts load late. Waiting for every font put the intro's word sampling inside
+  // The AI Build Factory's own fonts load late. Waiting for every font put the intro's word sampling inside
   // React's hydration task there, the page's one long task (SOF-400). The intro needs only Archivo.
   it("starts drawing once Archivo is ready, without waiting for the page's other fonts", async () => {
     const load = vi.fn(() => Promise.resolve([]));

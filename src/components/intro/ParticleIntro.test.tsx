@@ -11,7 +11,7 @@ describe("the particle intro", () => {
   afterEach(() => setReadyState("complete"));
 
   // Starting the particles while the page loads put their start-up inside React's hydration, which Lighthouse
-  // charged to Software Factory's largest paint (SOF-400). The overlay shows at once; the particles wait.
+  // charged to the AI Build Factory's largest paint (SOF-400). The overlay shows at once; the particles wait.
   it("starts the particles once the page has loaded, not while it loads", async () => {
     setReadyState("loading");
     render(<ParticleIntro word="FACTORY" bg="#000" color="#fff" onDone={() => {}} />);

@@ -16,7 +16,14 @@ export type Project = {
   /** One of Jin's main projects, with a building on the island. The others keep their page, linked from Experience. */
   onIsland: boolean;
   theme: Theme;
-  built: string[];
+  /** Why Jin built it, shown before everything else. One link inside the text. */
+  why?: { before: string; link: { label: string; href: string }; after: string };
+  /** What was built: a plain list, or grouped by part when the project is several tools in one. */
+  built: string[] | BuiltPart[];
+  /** Whose work it builds on. Shown right under what was built. */
+  credit?: string;
+  /** Where it's going. Always labelled as a goal, so it can't read as built. */
+  goal?: string;
   numbers: { value: string; label: string }[];
   stack: string[];
   link?: { label: string; href: string };
@@ -28,22 +35,99 @@ export type Project = {
   shots?: Shot[];
 };
 
+export type BuiltPart = { part: string; points: string[] };
+
 export type Shot = { caption: string; image?: string };
 
 export const projects: Project[] = [
+  {
+    id: "factory",
+    slug: "software-factory",
+    name: "AI Build Factory",
+    introWord: "AI Build Factory",
+    status: "Personal, 2026 to present",
+    blurb: "A team of 12 Claude Code agents that plans, builds and reviews software in isolation, with me approving every merge.",
+    privateRepo: true,
+    onIsland: true,
+    theme: { bg: "#1a1426", ink: "#ede7f6", muted: "#a99cc2", accent: "#ffb547", panel: "#241c35" },
+    built: [
+      "One agent leads and hands out the work. The others plan, build test-first, review and open pull requests.",
+      "Isolated on WSL with a separate Linux user and firewall rules: no keys, no route to the home network, no merge rights.",
+      "Packaged to run in Docker Sandboxes, where one command starts all 12 agents.",
+      "The first version, Software Factory, is a Python orchestrator: LLM judges triage tickets, budget caps limit each run, and a secret scan runs before any draft PR.",
+    ],
+    credit: "Adapted from another engineer's setup on OpenRig, an open-source framework.",
+    numbers: [
+      { value: "12", label: "Claude Code agents on the team" },
+      { value: "16 of 16", label: "isolation checks passed" },
+      { value: "5", label: "PRs merged by the team across two products" },
+      { value: "18", label: "PRs merged by Software Factory, the first version, at a median of $0.76 per build" },
+    ],
+    stack: ["Claude Code", "OpenRig", "Docker Sandboxes", "WSL", "Linux", "Python", "MCP", "SQLite"],
+    shots: [
+      { caption: "The first version, Software Factory: a worker's draft pull request, with its verify and secret-scan results" },
+      { caption: "The first version's SQLite ledger of cost and latency per run" },
+    ],
+  },
+  {
+    id: "jepa",
+    slug: "jepa",
+    name: "Builder's Helm",
+    introWord: "Builder's Helm",
+    status: "Personal, in daily use since November 2026",
+    blurb:
+      "My personal AI system: a 3D space for building software visually, a tool that teaches me anything I point it at, and a planner that runs my day.",
+    privateRepo: true,
+    onIsland: true,
+    theme: { bg: "#eef6f5", ink: "#12302e", muted: "#4d6b68", accent: "#12a39a", panel: "#ffffff" },
+    built: [
+      {
+        part: "3D builder",
+        points: [
+          "Say \"map this project\" to Claude, and its software appears as a 3D map of screens, services, data stores and outside APIs.",
+          "The map redraws live as Claude edits it. I view it on XREAL glasses, with a stereo view for depth.",
+        ],
+      },
+      {
+        part: "Learning tool",
+        points: [
+          "Claude turns a question into an interactive lesson with hands-on labs.",
+          "I rebuild it from memory, and a second Claude run checks my version against the sources. Then I teach it back.",
+          "Lessons publish to a private library I can open on any device. A few words of feedback become a ticket that improves the lesson.",
+        ],
+      },
+      {
+        part: "Planner",
+        points: ["Builds a time-blocked day from my calendar and goals, and checks in through GitHub issues."],
+      },
+    ],
+    goal: "The Helm runs on Claude today. The goal is for it to grow into its own reasoning model.",
+    numbers: [
+      { value: "1,000+", label: "tests" },
+      { value: "91", label: "merged PRs" },
+      { value: "19", label: "architecture decisions" },
+    ],
+    stack: ["Three.js", "Node.js", "XREAL glasses", "Python", "Supabase Postgres", "GitHub Actions", "Claude Code"],
+    shots: [
+      { caption: "The 3D map of a project" },
+      { caption: "An interactive lesson in its lab" },
+      { caption: "The lesson library" },
+    ],
+  },
   {
     id: "prolink",
     slug: "pro-link-ai",
     name: "Pro-Link AI",
     introWord: "Pro-Link AI",
     status: "Personal project, in production use",
-    blurb: "Real-time AI golf swing analysis, built for and in use by a golf coach in South Korea.",
+    blurb: "Golf swing analysis with an AI coaching layer, used by a golf coach in South Korea at least twice a week.",
     privateRepo: true,
     onIsland: true,
     theme: { bg: "#0f1a24", ink: "#ece9e2", muted: "#8fa3b3", accent: "#3fe0c5", panel: "#182836" },
     built: [
       "A launcher with a state machine (git pull, dependency check, smoke test, service restart, rollback on failure) for zero-downtime private distribution.",
       "Smoke-test-gated rollouts with automatic rollback, and a Cloudflare Workers telemetry relay.",
+      "Ready for the AI to fail: a circuit breaker, rate limiting, prompt-injection defenses, and a check that flags any number the model didn't get from the measurements.",
       "Full Korean and English i18n, and a real feedback loop with a non-technical end user.",
       "AI-directed development with Claude Code, with ADRs and formal premortems before major features.",
     ],
@@ -60,103 +144,58 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "factory",
-    slug: "software-factory",
-    name: "Software Factory",
-    introWord: "Software Factory",
-    status: "Personal, in use on my own repos: worker PRs reviewed and merged by me",
-    blurb: "A Python orchestrator that turns Linear tickets into draft pull requests using sandboxed, headless Claude Code workers.",
-    privateRepo: true,
-    onIsland: true,
-    theme: { bg: "#1a1426", ink: "#ede7f6", muted: "#a99cc2", accent: "#ffb547", panel: "#241c35" },
-    built: [
-      "Triage by schema-constrained LLM judges (Claude Haiku via JSON schema).",
-      "Headless Claude Code workers dispatched into isolated git worktrees, with tool allowlists and turn and dollar budget caps.",
-      "A clean-checkout verify step and a fail-closed secret scan before any draft PR is opened.",
-      "Per-run cost and latency logged to a SQLite ledger; exposed as an MCP server and a Claude Code plugin.",
-    ],
-    numbers: [
-      { value: "18", label: "worker PRs merged across three repos" },
-      { value: "$0.76", label: "median per build ($0.01–$2.89, 30 costed builds)" },
-      { value: "540+", label: "test functions" },
-      { value: "10", label: "ADRs" },
-    ],
-    stack: ["Python 3.11", "Linear GraphQL", "Claude Code", "Claude Haiku", "SQLite", "MCP"],
-    shots: [
-      { caption: "A draft pull request opened by a worker, with its verify and secret-scan results" },
-      { caption: "The SQLite ledger of per-run cost and latency" },
-    ],
-  },
-  {
-    id: "jepa",
-    slug: "jepa",
-    name: "JEPA",
-    introWord: "JEPA",
-    status: "Personal planning agent, in daily trial since October 2026, daily use from November 16",
-    blurb: "A planning agent that builds a time-blocked day from my calendar and goals, and checks in through GitHub issues.",
-    privateRepo: true,
-    onIsland: true,
-    theme: { bg: "#eef6f5", ink: "#12302e", muted: "#4d6b68", accent: "#12a39a", panel: "#ffffff" },
-    built: [
-      "A Python CLI (Typer, httpx) that builds the time-blocked daily plan and pushes check-ins as GitHub issues on a GitHub Actions schedule.",
-      "A Supabase Postgres store with a pg_cron dispatcher; a scheduled Claude Code routine reads the calendar and drives the CLI.",
-      "Logic lives in a deterministic CLI, so the scheduled check-in tick uses no LLM quota.",
-      "A GitHub-API security watchlist auditing repo collaborators, deploy keys, webhooks and secrets; SHA-pinned actions.",
-      "A private command-center view rendered by the CLI, with a fail-closed freshness check.",
-      "Privacy-first for AR glasses: an ADR keeps everything the glasses sense on the device and out of JEPA's store; a stereo 3D head-tracking sandbox for the glasses (Three.js, WebHID) is a prototype, not yet run on hardware.",
-    ],
-    numbers: [
-      { value: "573", label: "unit tests" },
-      { value: "39", label: "merged PRs in 22 days" },
-      { value: "13", label: "ADRs" },
-      { value: "43 of 43", label: "scheduled runs succeeded (as of 2026-11-03)" },
-    ],
-    stack: ["Python", "Typer", "httpx", "Supabase Postgres", "pg_cron", "GitHub Actions", "Claude Code", "Three.js", "WebHID"],
-    shots: [
-      { caption: "A time-blocked daily plan, as a GitHub issue" },
-      { caption: "The private command-center view" },
-    ],
-  },
-  {
     id: "hitagent",
     slug: "human-in-tech-agent",
-    name: "Human In Tech Agent",
-    introWord: "Human In Tech",
-    status: "Family business, in progress",
-    blurb: "A back-office outreach agent for my family's business, built inside Google Workspace: it ranks leads, picks the right contacts and drafts emails for the owner to review.",
+    name: "HITM Agent",
+    introWord: "HITM Agent",
+    status: "In use by the business to email contractors",
+    blurb:
+      "An outreach agent for my family's business, built inside Google Workspace. It scores construction leads and drafts emails, and the owner approves what gets sent.",
     privateRepo: true,
     onIsland: true,
     theme: { bg: "#0f1714", ink: "#e9f3ee", muted: "#93ab9f", accent: "#3ddc84", panel: "#17231e" },
     built: [
-      "Runs inside Google Workspace (Apps Script, TypeScript), where the business already works.",
-      "Ranks leads and picks the right contacts to reach.",
-      "Drafts every email into the owner's Gmail, so he reviews each one before it goes out.",
-      "AI drafting is next.",
+      "Imports construction leads and scores projects with rules the owner can adjust.",
+      "Drafts emails from templates and sends only the ones the owner ticks, under a daily limit.",
+      "The weighted scoring was built by the AI Build Factory.",
+      "There's no AI model inside it yet: AI drafting is planned.",
     ],
-    numbers: [{ value: "44", label: "tests" }],
+    numbers: [
+      { value: "129", label: "tests" },
+      { value: "15", label: "merged PRs" },
+    ],
     stack: ["TypeScript", "Google Apps Script", "Google Workspace", "Gmail"],
   },
   {
     id: "sweep",
     slug: "security-sweep",
-    name: "Security Sweep",
-    introWord: "Security Sweep",
+    name: "Defense Force",
+    introWord: "Defense Force",
     status: "Personal, in daily use since October 2026",
-    blurb: "A read-only security sweep across my GitHub repos and live websites that fails closed when it can't read something.",
+    blurb: "A fleet of security agents that watches my GitHub repos, PC, Wi-Fi, live sites and AI agent permissions.",
     privateRepo: true,
     onIsland: true,
     theme: { bg: "#fff8ee", ink: "#2a1d10", muted: "#6f5a45", accent: "#d9480f", panel: "#ffffff" },
+    why: {
+      before: "Security worried me from the first agents I built. Then came agent swarms, the ",
+      link: { label: "Hugging Face breach", href: "https://huggingface.co/blog/security-incident-july-2026" },
+      after:
+        " in July 2026 and other attacks. Building software has become easy, so I think security is now the biggest concern.",
+    },
     built: [
-      "Checks 21 GitHub repos' security settings against a baseline, plus their Dependabot and secret-scanning alerts.",
-      "Scans new commits for secret patterns.",
-      "Also watches the live websites, config drift, the public footprint, spend and recovery-plan reminders.",
-      "Read-only, failing closed on read errors; runs as a scheduled task that writes dated reports.",
+      "One agent per layer, and a Commander that rates every finding and links related ones into incidents.",
+      "Read-only, and it fails closed: if it can't read something, that's a warning, never a pass.",
+      "Its command hub is a 3D night sea. Each security post is a turtle ship around the Commander's flagship, and it glows by its worst finding. Click a ship to read its findings.",
+      "The turtle ties it to Builder's Helm, whose mascot is going to be a sea turtle.",
     ],
     numbers: [
-      { value: "21", label: "GitHub repos checked" },
-      { value: "76", label: "unit tests" },
+      { value: "22", label: "repos covered" },
+      { value: "191", label: "tests" },
+      { value: "19", label: "merged PRs" },
     ],
-    stack: ["Python", "GitHub CLI"],
+    stack: ["Python", "GitHub CLI", "Claude Code", "Three.js"],
+    // Jin supplies this image. It must show made-up findings, never a real finding, repo, network or device name.
+    shots: [{ caption: "The command hub, with the fleet at sea (made-up findings)" }],
   },
   {
     id: "fantasy",
@@ -171,7 +210,7 @@ export const projects: Project[] = [
     built: [
       "A draft board, punt builds and live pick advice for Yahoo 9-category leagues.",
       "A point-in-time backtest that reports rank Spearman, Brier score and MAE against preset pass/fail targets.",
-      "Part of it was built by my Software Factory's workers, reviewed and merged by me.",
+      "Part of it was built by Software Factory, the first version of my AI Build Factory, then reviewed and merged by me.",
     ],
     numbers: [],
     stack: ["Python", "pandas", "nba_api", "Streamlit"],
@@ -236,5 +275,5 @@ export const projects: Project[] = [
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
 export const byId = (id: ProjectId) => projects.find((p) => p.id === id)!;
 
-/** Jin's main projects, in island order: the buildings and the chip row. */
+/** Jin's main projects, in his résumé's order: the buildings and the chip row. */
 export const islandProjects = projects.filter((p) => p.onIsland);

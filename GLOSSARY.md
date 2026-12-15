@@ -3,10 +3,15 @@
 - **Visitor**: anyone reading the site; usually a recruiter or hiring manager, often on a phone.
 - **Island**: the home page's 3D scene, a low-poly island holding one building per featured project.
 - **Island still**: a photo of the island that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live island loads and the still fades out.
-- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the Software Factory's graph) that stands in for the live 3D until the visitor first moves, like the island still.
+- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's graph) that stands in for the live 3D until the visitor first moves, like the island still.
 - **Building**: a featured project's object on the island. Selecting it opens the project card.
 - **Project card**: the panel that opens when a building is selected: name, status, one-line summary, link to the case study.
-- **Featured work**: the six headline projects (Pro-Link AI, Software Factory, JEPA, TurfGame, Claude API agent, the patent).
+- **Featured work**: Jin's main projects, one building each, in his résumé's order: AI Build Factory, Builder's Helm, Pro-Link AI, HITM Agent, Defense Force, Fantasy Forecast, Citi Bike demand forecasting. The Claude API agent and the patent keep their case studies, linked from Experience.
+- **AI Build Factory**: Jin's team of 12 Claude Code agents (id `factory`, page `/work/software-factory`). _Software Factory_ now means only its first version, the Python orchestrator. Jin starts the team himself: the first version doesn't hand it work.
+- **Builder's Helm**: Jin's personal AI system: a 3D builder, a learning tool and a planner (id `jepa`, page `/work/jepa`; formerly JEPA).
+- **HITM Agent**: the outreach agent for Jin's family's business (id `hitagent`, page `/work/human-in-tech-agent`; formerly Human In Tech Agent). It has no AI model inside it yet.
+- **Defense Force**: Jin's fleet of security agents under one Commander (id `sweep`, page `/work/security-sweep`; formerly Security Sweep).
+- **Goal**: where a project is going, shown on its case study in its own box marked "Not built yet", so it can't read as a feature.
 - **Case study**: a featured project's own page at `/work/<slug>`.
 - **Theme**: a case study's colours, type and signature visual.
 - **Particle intro**: the title page that opens every case study: particles form the project's name, then burst to reveal the page. Drawn on a 2D canvas, not WebGL.
