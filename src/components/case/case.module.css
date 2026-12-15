@@ -151,9 +151,12 @@
   line-height: 1.55;
 }
 
+/* In the text's own colour: the accent on this page's background is under the 4.5:1 contrast minimum. */
 .why a {
-  color: var(--accent);
+  color: inherit;
   font-weight: 600;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 

@@ -92,8 +92,17 @@
   }
 }
 
-.rail {
+.pipeline {
   grid-area: rail;
+}
+
+.railLabel {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.rail {
   margin: 0;
   padding: 0;
   list-style: none;

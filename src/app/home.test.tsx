@@ -379,6 +379,11 @@ describe("home page", () => {
     expect(screen.queryByRole("region", { name: "AI Build Factory" })).not.toBeInTheDocument();
   });
 
+  it("shows none of the projects' old names", () => {
+    render(<Home />);
+    expect(document.body.textContent).not.toMatch(/JEPA|Security Sweep|Software Factory|Human In Tech Agent/);
+  });
+
   it("opens a project when the visitor selects its building on the island", async () => {
     const user = userEvent.setup();
     render(<Home />);

@@ -93,7 +93,7 @@ describe("a case study's hero", () => {
     try {
       render(<FactoryCase project={project("factory")} />);
       const run = screen.getByRole("figure", { name: /ticket's run/ });
-      const stage = () => screen.getByRole("list", { name: "Pipeline stages" }).querySelector('[aria-current="step"]')?.textContent;
+      const stage = () => screen.getByRole("list", { name: "The first version's pipeline" }).querySelector('[aria-current="step"]')?.textContent;
       expect(run).toHaveTextContent("draft PR opened for review");
       expect(stage()).toBe("Draft PR");
 

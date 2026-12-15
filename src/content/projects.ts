@@ -18,8 +18,8 @@ export type Project = {
   theme: Theme;
   /** Why Jin built it, shown before everything else. One link inside the text. */
   why?: { before: string; link: { label: string; href: string }; after: string };
-  /** What was built: a plain list, or grouped by part when the project is several tools in one. */
-  built: string[] | BuiltPart[];
+  /** What was built: plain points, then any parts, for a project that is several tools in one. */
+  built: (string | BuiltPart)[];
   /** Whose work it builds on. Shown right under what was built. */
   credit?: string;
   /** Where it's going. Always labelled as a goal, so it can't read as built. */

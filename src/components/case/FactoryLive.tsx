@@ -83,7 +83,11 @@ export function FactoryRun() {
           <span className={s.cursor} aria-hidden="true" />
         </pre>
       </figure>
-      <ol className={s.rail} aria-label="Pipeline stages">
+      <div className={s.pipeline}>
+        <p id="pipeline-label" className={s.railLabel}>
+          The first version&apos;s pipeline
+        </p>
+        <ol className={s.rail} aria-labelledby="pipeline-label">
         {STAGES.map((name, i) => (
           <li
             key={name}
@@ -94,7 +98,8 @@ export function FactoryRun() {
             {name}
           </li>
         ))}
-      </ol>
+        </ol>
+      </div>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { projects } from "@/content/projects";
 import { track } from "@/lib/analytics";
 import { askForCalmVersion, setReducedMotion } from "@/test/setup";
 import Page from "./[slug]/page";
@@ -13,6 +14,8 @@ vi.mock("@/components/case/three/NetworkGraph", () => ({ default: () => <div dat
 vi.mock("@/components/case/three/BuildingShowcase", () => ({ default: () => <div data-testid="building-showcase" /> }));
 vi.mock("@/components/case/three/LiquidMetal", () => ({ default: () => <div data-testid="liquid-metal" /> }));
 vi.mock("@/components/intro/ParticleField", () => ({ default: () => <div data-testid="particle-field" /> }));
+
+const OLD_NAMES = /JEPA|Security Sweep|Human In Tech Agent/;
 
 async function visit(slug: string) {
   render(await Page({ params: Promise.resolve({ slug }) }));
@@ -114,14 +117,17 @@ describe("the names on Jin's résumé", () => {
     ["jepa", "Builder's Helm"],
     ["human-in-tech-agent", "HITM Agent"],
     ["security-sweep", "Defense Force"],
-  ])("opens /work/%s under the name %s, with no old name on the page", async (slug, name) => {
+  ])("opens /work/%s under the name %s", async (slug, name) => {
     await visit(slug);
     expect(screen.getByRole("heading", { level: 1, name })).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/JEPA|Security Sweep|Human In Tech Agent/);
+  });
+
+  it.each(projects.map((p) => p.slug))("shows no old name on /work/%s", async (slug) => {
+    await visit(slug);
+    expect(document.body.textContent).not.toMatch(OLD_NAMES);
   });
 
   it("mentions Software Factory only as the first version of the AI Build Factory", async () => {
-    const { projects } = await import("@/content/projects");
     const { otherProjects, experience, about } = await import("@/content/personal");
     const strings: string[] = [];
     JSON.stringify([projects, otherProjects, experience, about], (_, v) => {
@@ -325,7 +331,7 @@ describe("AI Build Factory case study", () => {
     try {
       await visit("software-factory");
       const console_ = screen.getByRole("figure", { name: "Replay of one ticket's run through the first version, Software Factory (illustrative)" });
-      const rail = screen.getByRole("list", { name: "Pipeline stages" });
+      const rail = screen.getByRole("list", { name: "The first version's pipeline" });
       expect(within(rail).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
         "Ticket", "Triage", "Sandbox", "Worker", "Verify", "Secret scan", "Draft PR",
       ]);
