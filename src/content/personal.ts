@@ -221,6 +221,6 @@ export const services: Service[] = [
     id: "blueprints",
     name: "Visual blueprints",
     text: "Your software or your business drawn as a model you can open up, like the drawings on this page.",
-    proof: { label: "See the AI Build Factory's", href: "/work/software-factory" },
+    proof: { label: "See the AI Build Factory drawings", href: "/work/software-factory" },
   },
 ];

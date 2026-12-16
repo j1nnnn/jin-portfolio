@@ -125,7 +125,7 @@ export const projects: Project[] = [
     privateRepo: true,
     theme: { bg: "#1c1b19", ink: "#f3f1ec", muted: "#bdb7aa", accent: "#e89a5c", panel: "#262420" },
     built: [
-      "My AI setup used to live on one PC with no version history, and every project loaded all of it. Now one repo holds the shared rules, 18 skills in three plugins, and a setup command for a new computer.",
+      "My AI setup used to live on one PC with no version history, and every project loaded all of it. Now one repo holds the shared rules, 18 skills in three plugins, and a small setup command.",
       "The guards are code, not instructions. They stop an agent from pushing to main, merging a pull request or changing an approval label without me. If a guard fails, the action is blocked.",
       "I say \"handoff\" on one computer and \"pickup\" on the other. The ticket carries the work between them.",
       "When I make the same correction twice in one project, an agent proposes it as a rule, in a pull request that I approve.",

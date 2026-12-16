@@ -40,7 +40,7 @@ const csp = [
 ].join("; ");
 
 /** Dark (ink) unless the visitor picked light (paper) before, or the address says ?look=paper. */
-const LOOK_SCRIPT = `try{var l=new URLSearchParams(location.search).get("look")||localStorage.getItem("look");document.documentElement.dataset.look=l==="paper"?"paper":"ink"}catch(e){}`;
+const LOOK_SCRIPT = `try{var l=new URLSearchParams(location.search).get("look");if(l!=="paper"&&l!=="ink")l=localStorage.getItem("look");document.documentElement.dataset.look=l==="paper"?"paper":"ink"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: site.name,

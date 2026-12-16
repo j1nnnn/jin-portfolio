@@ -110,10 +110,14 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
         const tag = detailTags.current[i], line = detailLines.current[i];
         if (!tag || !line) return;
         const k = first && pose.focus === d.part ? clamp((m.nearness(d.part) - 0.7) * 4) : 0;
-        tag.style.opacity = line.style.opacity = String(k);
-        if (k <= 0) return;
+        if (k <= 0) {
+          tag.style.opacity = line.style.opacity = "0";
+          return;
+        }
+        // Sizes are read before anything is written, so the browser lays the page out once a frame.
         const a = m.detailAt(d);
         const half = tag.offsetWidth / 2 + 8, tx = Math.min(w - half, Math.max(half, a.tx)), ty = Math.max(a.ty, 66 + tag.offsetHeight);
+        tag.style.opacity = line.style.opacity = String(k);
         tag.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, ${d.tag[1] > 0 ? "-100%" : "0"})`;
         line.setAttribute("x1", String(a.x)); line.setAttribute("y1", String(a.y));
         line.setAttribute("x2", String(tx)); line.setAttribute("y2", String(ty));

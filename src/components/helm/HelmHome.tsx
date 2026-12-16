@@ -25,7 +25,7 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
   const web = useRef<HTMLElement>(null);
   const build = useRef<HTMLElement>(null);
   const end = useRef<HTMLElement>(null);
-  const [regions] = useState<Regions>({ open, web, build, end });
+  const [regions] = useState<Regions>({ open, web, build, end }); // one object for good: a new one would rebuild the 3D
   const awake = useFirstInteraction();
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);

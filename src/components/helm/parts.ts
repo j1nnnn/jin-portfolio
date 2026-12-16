@@ -6,7 +6,7 @@ import type { ExperienceId } from "@/content/personal";
 export type PartId = "wheel" | "map" | "crew" | "vault" | "gate" | "keel" | "stand";
 export const STACK: PartId[] = ["keel", "gate", "vault", "crew", "map", "wheel"];
 
-export type WebNode = { id: string; label: string; owner: PartId; at: [number, number]; phoneAt?: [number, number]; big?: boolean; minor?: boolean };
+export type WebNode = { id: string; label: string; owner: PartId; at: [number, number]; phoneAt?: [number, number]; big?: boolean };
 
 /** The web the machine turns into: how one of Jin's projects gets built. x right, y up, both -1 to 1. */
 export const NODES: WebNode[] = [
@@ -14,10 +14,10 @@ export const NODES: WebNode[] = [
   { id: "planner", label: "Planner", owner: "wheel", at: [-0.95, 0.92], phoneAt: [-0.72, 0.95] },
   { id: "learn", label: "Learning tool", owner: "wheel", at: [-0.95, 0.22], phoneAt: [-0.7, 0.46] },
   { id: "builder", label: "3D builder", owner: "map", at: [-0.18, 0.72], phoneAt: [0.28, 0.78] },
-  { id: "screens", label: "Screens", owner: "map", at: [0.2, 1], phoneAt: [0.66, 1], minor: true },
-  { id: "services", label: "Services", owner: "map", at: [0.4, 0.76], phoneAt: [0.8, 0.82], minor: true },
-  { id: "data", label: "Data stores", owner: "map", at: [0.36, 0.5], phoneAt: [0.8, 0.64], minor: true },
-  { id: "apis", label: "Outside APIs", owner: "map", at: [0.05, 0.4], phoneAt: [0.4, 0.52], minor: true },
+  { id: "screens", label: "Screens", owner: "map", at: [0.2, 1], phoneAt: [0.66, 1] },
+  { id: "services", label: "Services", owner: "map", at: [0.4, 0.76], phoneAt: [0.8, 0.82] },
+  { id: "data", label: "Data stores", owner: "map", at: [0.36, 0.5], phoneAt: [0.8, 0.64] },
+  { id: "apis", label: "Outside APIs", owner: "map", at: [0.05, 0.4], phoneAt: [0.4, 0.52] },
   { id: "ticket", label: "Ticket", owner: "gate", at: [-0.42, -0.12], phoneAt: [-0.4, 0.14] },
   { id: "lead", label: "Lead agent", owner: "crew", at: [0.5, -0.36], phoneAt: [0.28, -0.2], big: true },
   { id: "plan", label: "Plan", owner: "crew", at: [0.19, -0.14], phoneAt: [-0.12, -0.04] },
