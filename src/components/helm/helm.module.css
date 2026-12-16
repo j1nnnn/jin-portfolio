@@ -78,7 +78,6 @@
 
 .plates { list-style: none; margin: clamp(56px, 7vw, 96px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px 28px; }
 .plates li { grid-column: span 2; }
-.plates li:nth-child(-n + 2) { grid-column: span 3; }
 .plates a { display: block; text-decoration: none; }
 .plate { display: block; width: 100%; height: auto; max-height: 380px; margin-bottom: 12px; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .plates a:hover .plate { transform: translateY(-8px); }
@@ -145,7 +144,7 @@
   .nodeTag { font-size: 12px; padding: 0 4px; }
   .nodeTag[data-big] { font-size: 13px; }
   .leadHead, .about, .build { grid-template-columns: minmax(0, 1fr); }
-  .plates li, .plates li:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .plates li { grid-column: 1 / -1; }
   .others { grid-template-columns: minmax(0, 1fr); }
   .bom { columns: 1; }
   .build { gap: 0; }

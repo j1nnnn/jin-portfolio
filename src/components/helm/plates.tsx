@@ -28,6 +28,18 @@ const Factory = () => (<>
   {Array.from({ length: 12 }, (_, i) => <Box key={i} o={O} x={16 + (i % 4) * 37} y={20 + Math.floor(i / 4) * 48} w={24} d={26} h={20} tone={i === 5 ? "accent" : "plain"} />)}
 </>);
 
+/** Home: one hub with three plugins; the projects around it all plug into the same one. */
+const HomeRepo = () => (<>
+  <Base />
+  {[[30, 62], [30, 118]].map(([x, y]) => <path key={y} d={face(O, [[x, y - 3], [62, y - 3], [62, y + 3], [x, y + 3]])} fill="var(--d-accent)" />)}
+  {[[62, 30], [118, 30]].map(([x, y]) => <path key={x} d={face(O, [[x - 3, y], [x + 3, y], [x + 3, 62], [x - 3, 62]])} fill="var(--d-accent)" />)}
+  {[[50, 10], [106, 10], [10, 50], [10, 106]].map(([x, y]) => <Box key={`${x}-${y}`} o={O} x={x} y={y} w={24} d={24} h={22} tone="mint" />)}
+  <Box o={O} x={58} y={58} w={98} d={98} h={14} />
+  <Box o={O} x={66} y={66} w={82} d={34} h={40} z={14} tone="accent" />
+  <Box o={O} x={66} y={110} w={36} d={36} h={18} z={14} />
+  <Box o={O} x={112} y={110} w={36} d={36} h={18} z={14} />
+</>);
+
 const ProLink = () => {
   const [gx, gy] = iso(O, 126, 50);
   return (<>
@@ -103,7 +115,7 @@ const Citi = () => {
   return (<><Base />{cells.sort((a, b) => a.x + a.y - b.x - b.y).map((k) => hex(k.x, k.y, k.h, k.h > 46))}</>);
 };
 
-const MODELS: Partial<Record<ProjectId, () => React.ReactNode>> = { factory: Factory, jepa: Helm, prolink: ProLink, hitagent: Hitm, sweep: Defense, fantasy: Fantasy, citibike: Citi };
+const MODELS: Partial<Record<ProjectId, () => React.ReactNode>> = { factory: Factory, jepa: Helm, home: HomeRepo, prolink: ProLink, hitagent: Hitm, sweep: Defense, fantasy: Fantasy, citibike: Citi };
 
 export function ProjectPlate({ id, className }: { id: ProjectId; className?: string }) {
   const Model = MODELS[id];

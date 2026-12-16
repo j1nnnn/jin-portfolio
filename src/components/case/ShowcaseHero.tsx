@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import type { ProjectId } from "@/content/projects";
+import type { BuildingId } from "@/content/projects";
 import { BASE_PATH } from "@/content/site";
 import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -15,7 +15,7 @@ const LiquidMetal = dynamic(() => import("./three/LiquidMetal"), { ssr: false })
 // JavaScript (ADR 0002). Each waits for the visitor's first move behind a still of itself.
 
 /** The project's building from the island, enlarged and turning. */
-export function ShowcaseModel({ id, ground }: { id: ProjectId; ground: string }) {
+export function ShowcaseModel({ id, ground }: { id: BuildingId; ground: string }) {
   const awake = useFirstInteraction();
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);

@@ -22,7 +22,7 @@ function Lead({ project, children }: { project: Project; children: React.ReactNo
   );
 }
 
-const REST: ProjectId[] = ["jepa", "sweep", "hitagent", "fantasy", "citibike"];
+const REST: ProjectId[] = ["jepa", "home", "sweep", "hitagent", "fantasy", "citibike"];
 
 export function WorkSection() {
   return (

@@ -3,10 +3,10 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import type { ProjectId } from "@/content/projects";
+import type { BuildingId } from "@/content/projects";
 import { AgentLab, CamOffice, ClockOffice, Court, DemandHexes, Factory, GolfGreen, Lighthouse, PatentSeal } from "@/components/island/buildings";
 
-const BUILDINGS: Record<ProjectId, (p: { reduced: boolean }) => React.JSX.Element> = {
+const BUILDINGS: Record<BuildingId, (p: { reduced: boolean }) => React.JSX.Element> = {
   prolink: GolfGreen,
   factory: Factory,
   jepa: ClockOffice,
@@ -18,7 +18,7 @@ const BUILDINGS: Record<ProjectId, (p: { reduced: boolean }) => React.JSX.Elemen
   patent: PatentSeal,
 };
 
-function Turntable({ id, reduced, ground }: { id: ProjectId; reduced: boolean; ground: string }) {
+function Turntable({ id, reduced, ground }: { id: BuildingId; reduced: boolean; ground: string }) {
   const g = useRef<THREE.Group>(null);
   useFrame((st, dt) => {
     if (!g.current || reduced) return;
@@ -47,7 +47,7 @@ export default function BuildingShowcase({
   ground,
   onReady,
 }: {
-  id: ProjectId;
+  id: BuildingId;
   reduced: boolean;
   ground: string;
   onReady?: () => void;

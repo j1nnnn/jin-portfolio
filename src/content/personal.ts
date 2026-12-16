@@ -156,7 +156,7 @@ export const skillsHeading = "Every skill, with proof";
 /** From Jin's CV: only skills with real work behind them, no "familiar" or in-progress ones. */
 export const skills: Skill[] = [
   { name: "Claude API", group: "AI & Agentic", proofs: ["wf-engineer", "prolink", "factory"] },
-  { name: "Agentic workflows", group: "AI & Agentic", proofs: ["wf-engineer", "factory", "jepa"] },
+  { name: "Agentic workflows", group: "AI & Agentic", proofs: ["wf-engineer", "factory", "jepa", "home"] },
   { name: "MCP servers", group: "AI & Agentic", proofs: ["wf-engineer", "factory"] },
   { name: "Context engineering", group: "AI & Agentic", proofs: ["wf-engineer"] },
   { name: "LLM evaluation", group: "AI & Agentic", proofs: ["wf-engineer", "factory"] },

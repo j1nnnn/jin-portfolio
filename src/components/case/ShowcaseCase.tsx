@@ -1,4 +1,5 @@
 import { ContactSection } from "@/components/ContactSection";
+import { HomeDrawing } from "@/components/helm/Drawings";
 import type { Project } from "@/content/projects";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { PatentShader, ShowcaseModel } from "./ShowcaseHero";
@@ -25,7 +26,8 @@ export function ShowcaseCase({ project }: { project: Project }) {
             </h1>
             <p className={c.lede}>{project.blurb}</p>
           </div>
-          <ShowcaseModel id={project.id} ground={project.theme.panel} />
+          {/* Newer than the island, so it has no building: its drawing stands in. */}
+          {project.id === "home" ? <HomeDrawing /> : <ShowcaseModel id={project.id} ground={project.theme.panel} />}
         </section>
         {project.id === "agent" && <AgentLoop />}
         {/* A co-invented patent and a team project: name Jin's share, never the whole work. */}

@@ -297,6 +297,101 @@ const PROLINK_LAYERS: Layer[] = [
   },
 ];
 
+// ---------- Home ----------
+
+// Far corner of the floor is the origin. Projects sit on the far edges, the two computers on the near ones,
+// and every wire runs straight along a grid line into the hub.
+const YARD: Origin = [480, 60];
+const PROJECTS: { name: string; at: [number, number]; w: number; dy: number }[] = [
+  { name: "Portfolio", at: [44, 190], w: 88, dy: -48 },
+  { name: "Pro-Link AI", at: [190, 44], w: 100, dy: -48 },
+  { name: "Human In Tech", at: [44, 320], w: 124, dy: 42 },
+  { name: "Builder's Helm", at: [320, 44], w: 124, dy: 42 },
+];
+type HubStep = "kit" | "guards" | "handoff" | "factory" | "business";
+const HUB: { id: HubStep; label: string; say: string }[] = [
+  { id: "kit", label: "Core kit", say: "All four projects turn on the core kit: the guards, plus handoff and pickup." },
+  { id: "guards", label: "Guards", say: "An agent can't push to main, merge or change an approval label without me. If a guard fails, the action is blocked." },
+  { id: "handoff", label: "Handoff", say: "I say handoff on one computer and pickup on the other. The ticket carries the work." },
+  { id: "factory", label: "Factory", say: "This plugin connects a chat to Software Factory, the first version of my AI Build Factory." },
+  { id: "business", label: "Business", say: "Twelve business and growth skills. They stay off in code projects." },
+];
+const ROUTE = `M ${iso(YARD, 220, 448).join(" ")} L ${iso(YARD, 448, 448).join(" ")} L ${iso(YARD, 448, 220).join(" ")}`;
+
+function HomeHub() {
+  const [step, setStep] = useState<HubStep>("kit");
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held) return;
+    const id = setInterval(() => setStep((now) => HUB[(HUB.findIndex((h) => h.id === now) + 1) % HUB.length].id), 4200);
+    return () => clearInterval(id);
+  }, [held]);
+  const wired = step === "kit" || step === "guards";
+  const core = wired || step === "handoff";
+  const wire = (x0: number, y0: number, x1: number, y1: number, hot: boolean) => (
+    <path key={`${x0}-${y0}`} d={face(YARD, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]])} fill={hot ? "var(--d-accent)" : "var(--d-ink)"} opacity={hot ? 1 : 0.25} />
+  );
+  const slip = (x: number, y: number, dy: number, name: string, w: number, hot = false) => {
+    const [sx, sy] = iso(YARD, x, y);
+    return <Slip key={name} x={sx} y={sy + dy} name={name} w={w} hot={hot} />;
+  };
+  return (
+    <div className={s.sheet}>
+      <div className={s.scroll}>
+        <svg viewBox="0 44 960 520" className={s.svg} role="img" aria-label="My Home repo as a hub with three plugins: the core kit, Factory and Business. Four projects plug into the core kit: the portfolio, Pro-Link AI, the Human In Tech website and Builder's Helm. A ticket travels between my two computers.">
+          <Box o={YARD} x={0} y={0} w={480} d={480} h={8} z={-8} />
+          {PROJECTS.map(({ at: [x, y] }) => (x < y ? wire(x, y - 4, 152, y + 4, wired) : wire(x - 4, y, x + 4, 152, wired)))}
+          {wire(216, 348, 224, 398, step === "handoff")}
+          {wire(348, 204, 394, 212, step === "handoff")}
+          <path d={ROUTE} fill="none" stroke={step === "handoff" ? "var(--d-accent)" : "var(--d-ink)"} strokeWidth="2.4" strokeDasharray="3 8" strokeLinecap="round" opacity={step === "handoff" ? 1 : 0.4} />
+          {PROJECTS.map(({ name, at: [x, y] }) => <Box key={name} o={YARD} x={x - 28} y={y - 28} w={56} d={56} h={26} tone={wired ? "mint" : "plain"} />)}
+          {step === "guards" && <path d={face(YARD, [[136, 136], [364, 136], [364, 364], [136, 364]])} fill="var(--d-accent)" opacity=".3" />}
+          <Box o={YARD} x={150} y={150} w={200} d={200} h={14} />
+          <Box o={YARD} x={164} y={164} w={172} d={72} h={36} z={14} tone={core ? "accent" : "plain"} />
+          <Box o={YARD} x={164} y={252} w={80} d={84} h={18} z={14} tone={step === "factory" ? "accent" : "plain"} />
+          <Box o={YARD} x={256} y={252} w={80} d={84} h={18} z={14} tone={step === "business" ? "accent" : "plain"} />
+          {/* A laptop on the left, a desktop on the right. */}
+          <Box o={YARD} x={184} y={396} w={72} d={6} h={46} />
+          <Box o={YARD} x={184} y={402} w={72} d={44} h={5} />
+          <Box o={YARD} x={392} y={176} w={26} d={44} h={58} />
+          <Box o={YARD} x={424} y={214} w={14} d={8} h={14} />
+          <Box o={YARD} x={396} y={222} w={72} d={6} h={48} z={14} />
+          {PROJECTS.map(({ name, at: [x, y], w, dy }) => slip(x, y, dy, name, w, wired))}
+          {slip(250, 200, -40, "Core kit", 84, core)}
+          {slip(204, 294, -22, "Factory", 72, step === "factory")}
+          {slip(296, 294, -22, "Business", 78, step === "business")}
+          {slip(220, 424, 50, "Laptop", 70, step === "handoff")}
+          {slip(424, 220, 50, "Desktop", 78, step === "handoff")}
+          {step === "handoff" && (
+            <g>
+              <animateMotion dur="3.6s" repeatCount="indefinite" path={ROUTE} calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".4 0 .3 1" />
+              <rect x="-26" y="-24" width="52" height="22" rx="4" fill="var(--d-accent)" stroke="var(--d-bg)" />
+              <text y="-8" textAnchor="middle" fontSize="12" fontWeight="600" fill="#1c1b19">ticket</text>
+            </g>
+          )}
+        </svg>
+      </div>
+      <div className={s.steps} role="group" aria-label="What the hub does">
+        {HUB.map((h) => (
+          <button key={h.id} type="button" aria-pressed={h.id === step} onClick={() => { setHeld(true); setStep(h.id); }}>{h.label}</button>
+        ))}
+        <p aria-live={held ? "polite" : "off"}>{HUB.find((h) => h.id === step)!.say}</p>
+      </div>
+    </div>
+  );
+}
+
+export function HomeDrawing() {
+  return (
+    <div className={`${s.pair} ${s.solo}`}>
+      <figure className={s.figure}>
+        <HomeHub />
+        <figcaption><b>The hub.</b> One setup for four projects and two computers.</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 export function FactoryDrawings() {
   return (
     <div className={s.pair}>
