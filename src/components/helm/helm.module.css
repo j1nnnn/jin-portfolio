@@ -1,4 +1,4 @@
-/* PROTOTYPE: the Builder's Helm home page. Ink is the factory drawing's own palette; paper is the same drawing on a light sheet. */
+/* The Builder's Helm home page. Ink is dark mode, the factory drawing's own palette; paper is light mode, the same drawing on a light sheet. */
 .root {
   --h-bg: #1c1b19; --h-ink: #f3f1ec; --h-mut: #bdb7aa; --h-hair: rgba(243, 241, 236, 0.22); --h-card: #262420; --h-acc: #e89a5c; --h-on-acc: #1c1b19; --h-mint: #b8f5d0;
   --d-top: #3d3a34; --d-side: #2a2824; --d-dark: #201e1b; --d-line: #f3f1ec; --d-accent: #e89a5c; --d-accent-side: #b36d38; --d-accent-dark: #8a5027; --d-mint: #8fdcb0; --d-mint-side: #5fa981; --d-mint-dark: #467f60;
@@ -30,6 +30,12 @@
 .partTag[data-on] i::before { background: var(--h-acc); }
 .partTag[data-on] span { color: var(--h-acc); }
 .partTag[data-quiet] b, .partTag[data-quiet] span { opacity: 0.45; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+.leaders line { opacity: 0; stroke: var(--h-acc); stroke-width: 1.2; }
+.leaders circle { fill: var(--h-acc); }
+.detail { position: absolute; left: 0; top: 0; opacity: 0; display: grid; padding: 5px 11px 6px; border: 1px solid var(--h-acc); border-radius: 5px; background: color-mix(in srgb, var(--h-bg) 92%, transparent); text-align: center; white-space: nowrap; }
+.detail b { font-size: 16px; font-weight: 600; line-height: 21px; }
+.detail span { font: 400 12.5px/17px var(--font-geist-mono), monospace; color: var(--h-mut); }
 .nodeTag { position: absolute; left: 0; top: 0; opacity: 0; padding: 2px 8px; border-radius: 4px; background: color-mix(in srgb, var(--h-bg) 86%, transparent); font-size: 14px; white-space: nowrap; }
 .nodeTag[data-big] { font-size: 17px; font-weight: 600; color: var(--h-acc); }
 
@@ -38,8 +44,9 @@
 .nav a:hover { color: var(--h-acc); }
 .brand { font-family: var(--font-archivo), sans-serif; font-weight: 800; margin-right: auto; white-space: nowrap; }
 .links { display: flex; gap: 26px; }
-.look { min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .look:hover { border-color: var(--h-acc); }
+.look svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .root main { position: relative; z-index: 2; }
 .root main > section, .section { scroll-margin-top: 56px; }
@@ -53,7 +60,7 @@
 .cue { position: absolute; left: clamp(16px, 5vw, 76px); bottom: 22px; margin: 0; font-size: 15px; color: var(--h-mut); }
 .cue::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 12px; border: solid var(--h-acc); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
 
-.open { height: 620svh; }
+.open { height: 740svh; }
 .web { height: 300svh; }
 .stage { position: sticky; top: 0; height: 100svh; }
 .say { position: absolute; left: clamp(16px, 5vw, 76px); top: 50%; width: min(380px, 30vw); transform: translateY(calc(-50% + 18px)); opacity: 0; transition: opacity 0.45s, transform 0.45s; }
@@ -78,17 +85,25 @@
 
 .plates { list-style: none; margin: clamp(56px, 7vw, 96px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px 28px; }
 .plates li { grid-column: span 2; }
+.plates li:nth-child(-n + 2) { grid-column: span 3; }
 .plates a { display: block; text-decoration: none; }
 .plate { display: block; width: 100%; height: auto; max-height: 380px; margin-bottom: 12px; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .plates a:hover .plate { transform: translateY(-8px); }
 .plates a:hover h3 { color: var(--h-acc); }
 .plates p { margin: 8px 0 0; color: var(--h-mut); max-width: 40em; }
 .root .othersTitle { margin-top: 72px; font-size: 22px; }
-.others { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.others { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .others li { border-top: 1px solid var(--h-hair); padding-top: 14px; }
 .others b { display: block; font-size: 18px; }
 .others span { font-size: 14px; color: var(--h-acc); }
 .others p { margin: 8px 0 0; font-size: 15px; color: var(--h-mut); }
+
+.services { list-style: none; margin: clamp(36px, 4vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; }
+.services li { display: flex; flex-direction: column; }
+.servicePlate { display: block; width: 100%; height: auto; margin-bottom: 14px; }
+.root .services h3 { font-size: 21px; }
+.services p { margin: 10px 0 14px; color: var(--h-mut); }
+.services a { margin-top: auto; color: var(--h-acc); font-weight: 600; font-size: 15px; text-underline-offset: 4px; }
 
 .build { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 40px; padding: 0 clamp(16px, 5vw, 76px); }
 .revs { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 96px 0 28px; }
@@ -123,7 +138,7 @@
 .block ul { margin: 24px 0 0; padding: 18px 0 0; border-top: 1px solid var(--h-hair); list-style: none; font-size: 15px; }
 .block li { margin: 7px 0; }
 
-@media (max-width: 1100px) { .bom { columns: 2; } }
+@media (max-width: 1100px) { .bom { columns: 2; } .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 819px) {
   .nav { gap: 18px; }
   .links { gap: 18px; }
@@ -134,6 +149,7 @@
   .identity { margin-top: 12px; font-size: 16px; }
   .say { top: auto; bottom: 74px; width: calc(100% - 32px); transform: translateY(14px); }
   .say[data-on] { transform: none; }
+  .open .say::before { content: ""; position: absolute; z-index: -1; inset: -56px 0 -80px; background: linear-gradient(transparent, var(--h-bg) 56px); }
   .say p { margin-top: 10px; font-size: 16px; }
   .web .say { bottom: auto; top: 76px; }
   .ticks { bottom: 26px; }
@@ -141,10 +157,14 @@
   .partTag b, .partTag span { left: 32px; }
   .partTag b { font-size: 14px; }
   .partTag span { display: none; }
+  .detail { padding: 2px 7px; }
+  .detail b { font-size: 13px; line-height: 18px; }
+  .detail span { display: none; }
   .nodeTag { font-size: 12px; padding: 0 4px; }
   .nodeTag[data-big] { font-size: 13px; }
   .leadHead, .about, .build { grid-template-columns: minmax(0, 1fr); }
-  .plates li { grid-column: 1 / -1; }
+  .plates li, .plates li:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .services { grid-template-columns: minmax(0, 1fr); }
   .others { grid-template-columns: minmax(0, 1fr); }
   .bom { columns: 1; }
   .build { gap: 0; }

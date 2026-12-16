@@ -39,6 +39,9 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+/** Dark (ink) unless the visitor picked light (paper) before, or the address says ?look=paper. */
+const LOOK_SCRIPT = `try{var l=new URLSearchParams(location.search).get("look")||localStorage.getItem("look");document.documentElement.dataset.look=l==="paper"?"paper":"ink"}catch(e){}`;
+
 export const metadata: Metadata = {
   title: site.name,
   description,
@@ -48,11 +51,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${plex.variable} ${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plex.variable} ${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={csp} />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* Before the first paint, so a visitor who chose light mode never sees it flash dark. */}
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        {children}
+      </body>
     </html>
   );
 }

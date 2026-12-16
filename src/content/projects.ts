@@ -174,27 +174,43 @@ export const projects: Project[] = [
     ],
   },
   {
+    // The company's whole technology side, as one project (Jin, 2026-12-16). His title is his résumé's: Technology Lead.
+    // Never name the owner, the business's contact details or where its leads come from.
     id: "hitagent",
     slug: "human-in-tech-agent",
-    name: "HITM Agent",
-    introWord: "HITM Agent",
-    status: "In use by the business to email contractors",
+    name: "Human In Tech",
+    introWord: "Human In Tech",
+    status: "Technology Lead, part-time, 2026 to present",
     blurb:
-      "An outreach agent for my family's business, built inside Google Workspace. It scores construction leads and drafts emails, and the owner approves what gets sent.",
+      "My family's business, where I run the whole technology department: the live website, and the outreach agent the business uses to email contractors.",
     privateRepo: true,
     onIsland: true,
     theme: { bg: "#0f1714", ink: "#e9f3ee", muted: "#93ab9f", accent: "#3ddc84", panel: "#17231e" },
     built: [
-      "Imports construction leads and scores projects with rules the owner can adjust.",
-      "Drafts emails from templates and sends only the ones the owner ticks, under a daily limit.",
-      "The weighted scoring was built by the AI Build Factory.",
-      "There's no AI model inside it yet: AI drafting is planned.",
+      {
+        part: "The website",
+        points: ["I built it and I run it, live, with security headers, consent-gated analytics and structured data for search engines."],
+      },
+      {
+        part: "HITM Agent",
+        points: [
+          "Works inside Google Workspace. It imports construction leads and scores projects with rules the owner can adjust.",
+          "Drafts emails from templates and sends only the ones the owner ticks, under a daily limit.",
+          "The weighted scoring was built by the AI Build Factory.",
+        ],
+      },
+      {
+        part: "The department",
+        points: ["I run its technology on my own, and I run the cold email outreach."],
+      },
     ],
+    goal: "An AI-native business, starting with marketing. There's no AI model inside HITM Agent yet: AI drafting is planned.",
     numbers: [
-      { value: "129", label: "tests" },
-      { value: "15", label: "merged PRs" },
+      { value: "2", label: "systems in use: the website and the agent" },
+      { value: "129", label: "tests on the agent" },
+      { value: "15", label: "merged PRs on the agent" },
     ],
-    stack: ["TypeScript", "Google Apps Script", "Google Workspace", "Gmail"],
+    stack: ["Next.js", "TypeScript", "Tailwind", "Google Apps Script", "Google Workspace", "Gmail"],
   },
   {
     id: "sweep",

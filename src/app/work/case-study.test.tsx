@@ -115,7 +115,7 @@ describe("the names on Jin's résumé", () => {
   it.each([
     ["software-factory", "AI Build Factory"],
     ["jepa", "Builder's Helm"],
-    ["human-in-tech-agent", "HITM Agent"],
+    ["human-in-tech-agent", "Human In Tech"],
     ["security-sweep", "Defense Force"],
   ])("opens /work/%s under the name %s", async (slug, name) => {
     await visit(slug);

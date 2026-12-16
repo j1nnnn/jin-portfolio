@@ -441,12 +441,6 @@ describe("home page", () => {
         stack: ["C#", ".NET 10", "Godot 4", "580+ xUnit tests"],
       },
       {
-        tag: "Family business · live",
-        name: "Human In Tech website",
-        blurb: "The live website for my family's business, with security headers, consent-gated analytics and SEO structured data.",
-        stack: ["Next.js 14", "TypeScript", "Tailwind"],
-      },
-      {
         tag: "University · 1st place midterm",
         name: "Smart City of Aurora",
         blurb: "A full-stack smart city platform for the City of Aurora, IL; top 5 overall.",

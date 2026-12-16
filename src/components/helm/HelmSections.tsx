@@ -1,9 +1,9 @@
 // PROTOTYPE: the home page's solid sections, rendered on the server: the work, the parts list, about.
 import Link from "next/link";
-import { about, otherProjects, otherProjectsHeading, proofLabel, skillGroups, skills, skillsHeading } from "@/content/personal";
+import { about, otherProjects, otherProjectsHeading, proofLabel, services, servicesHeading, skillGroups, skills, skillsHeading } from "@/content/personal";
 import { byId, type Project, type ProjectId } from "@/content/projects";
-import { FactoryDrawings, ProLinkDrawings } from "./Drawings";
-import { ProjectPlate } from "./plates";
+import { FactoryDrawings, HumanInTechDrawings, ProLinkDrawings } from "./Drawings";
+import { ProjectPlate, ServicePlate } from "./plates";
 import s from "./helm.module.css";
 
 function Lead({ project, children }: { project: Project; children: React.ReactNode }) {
@@ -22,7 +22,7 @@ function Lead({ project, children }: { project: Project; children: React.ReactNo
   );
 }
 
-const REST: ProjectId[] = ["jepa", "home", "sweep", "hitagent", "fantasy", "citibike"];
+const REST: ProjectId[] = ["jepa", "home", "sweep", "fantasy", "citibike"];
 
 export function WorkSection() {
   return (
@@ -30,6 +30,7 @@ export function WorkSection() {
       <h2>The work, drawn up</h2>
       <Lead project={byId("factory")}><FactoryDrawings /></Lead>
       <Lead project={byId("prolink")}><ProLinkDrawings /></Lead>
+      <Lead project={byId("hitagent")}><HumanInTechDrawings /></Lead>
       <ul className={s.plates}>
         {REST.map(byId).map((p) => (
           <li key={p.id}>
@@ -62,6 +63,25 @@ export function PartsList() {
           </section>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** What Jin can be hired for. Each one points at work he has already done. */
+export function ServicesPlate() {
+  return (
+    <section id="services" className={s.section}>
+      <h2>{servicesHeading}</h2>
+      <ul className={s.services}>
+        {services.map((v) => (
+          <li key={v.id}>
+            <ServicePlate id={v.id} className={s.servicePlate} />
+            <h3>{v.name}</h3>
+            <p>{v.text}</p>
+            <Link href={v.proof.href} prefetch={false}>{v.proof.label}</Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

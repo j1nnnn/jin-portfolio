@@ -4,7 +4,7 @@
 // out at the source: no machine links or network names, no folder names, and the coach is only "the coach".
 
 import { useEffect, useRef, useState } from "react";
-import { Ball, Box, face, Flag, iso, Plate, Slip, Tree, type Layer, type Origin } from "./iso";
+import { Ball, Box, face, Flag, iso, Plate, pts, Slip, Tree, type Layer, type Origin } from "./iso";
 import s from "./drawings.module.css";
 
 const SIZE = 208;
@@ -297,6 +297,75 @@ const PROLINK_LAYERS: Layer[] = [
   },
 ];
 
+// ---------- Human In Tech ----------
+
+// A lead's way through HITM Agent, station by station along one belt.
+const LINE: Origin = [150, 90];
+const STATIONS: { name: string; note: string; say: string; w: number }[] = [
+  { name: "Import", note: "new leads", say: "Construction leads come in.", w: 96 },
+  { name: "Score", note: "owner's rules", say: "Each project gets a score, from rules the owner can adjust.", w: 112 },
+  { name: "Draft", note: "from templates", say: "The agent drafts an email from a template.", w: 120 },
+  { name: "Approve", note: "the owner ticks", say: "The owner reads the drafts and ticks the ones to send.", w: 128 },
+  { name: "Send", note: "daily limit", say: "Only the ticked emails go out, under a daily limit.", w: 100 },
+];
+const stop = (i: number) => 60 + i * 130;
+
+function OutreachLine() {
+  const [on, setOn] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held) return;
+    const id = setInterval(() => setOn((n) => (n + 1) % STATIONS.length), 3000);
+    return () => clearInterval(id);
+  }, [held]);
+  const [lx, ly] = iso(LINE, stop(on), 70, 26);
+  const letter = on > 1; // a lead is a card until it's drafted
+  return (
+    <div className={s.sheet}>
+      <div className={s.scroll}>
+        <svg viewBox="-10 20 900 540" className={s.svg} role="img" aria-label="HITM Agent as a line of five stations: import, score, draft, approve and send. The owner approves before anything is sent.">
+          <Box o={LINE} x={0} y={0} w={640} d={140} h={8} z={-8} />
+          <Box o={LINE} x={10} y={48} w={620} d={44} h={12} />
+          {Array.from({ length: 20 }, (_, i) => <path key={i} d={`M ${pts(LINE, [[25 + i * 31, 48, 12], [25 + i * 31, 92, 12]])}`} stroke="var(--d-line)" opacity=".35" />)}
+          {STATIONS.map((st, i) => {
+            const x = stop(i), hot = i === on;
+            return (
+              <g key={st.name}>
+                <Box o={LINE} x={x - 26} y={8} w={52} d={30} h={i === 3 ? 34 : 62} tone={hot ? "accent" : i === 3 ? "mint" : "plain"} />
+                {i === 1 && [0, 1, 2].map((k) => <Box key={k} o={LINE} x={x - 20 + k * 15} y={14} w={9} d={16} h={8 + k * 9} z={62} tone="mint" />)}
+                {i === 0 && <Box o={LINE} x={x - 18} y={14} w={36} d={18} h={10} z={62} />}
+                {i === 2 && <path d={face(LINE, [[x - 18, 38, 52], [x + 18, 38, 52], [x + 18, 38, 24], [x - 18, 38, 24]])} fill="var(--d-bg)" stroke="var(--d-line)" />}
+                {i === 3 && <path d={`M ${pts(LINE, [[x - 12, 22, 35], [x - 3, 31, 35], [x + 14, 12, 35]])}`} fill="none" stroke="#1c1b19" strokeWidth="5" strokeLinejoin="round" />}
+                {i === 4 && <Box o={LINE} x={x - 8} y={16} w={16} d={14} h={30} z={62} />}
+              </g>
+            );
+          })}
+          <g className={s.lead} style={{ transform: `translate(${lx}px, ${ly}px)` }}>
+            <rect x="-24" y="-16" width="48" height="32" rx="3" fill={on > 3 ? "var(--d-mint)" : "var(--d-accent)"} stroke="var(--d-bg)" strokeWidth="1.5" />
+            <path d={letter ? "M -24 -15 L 0 5 L 24 -15" : "M -15 -5 H 15 M -15 4 H 6"} fill="none" stroke="#1c1b19" strokeWidth="2" />
+          </g>
+          {STATIONS.map((st, i) => { const [x, y] = iso(LINE, stop(i), 140); return <Slip key={st.name} x={x - 20} y={y + 44} name={st.name} note={st.note} w={st.w} hot={i === on} />; })}
+        </svg>
+      </div>
+      <div className={s.steps} role="group" aria-label="Follow a lead">
+        {STATIONS.map((st, i) => <button key={st.name} type="button" aria-pressed={i === on} onClick={() => { setHeld(true); setOn(i); }}>{st.name}</button>)}
+        <p aria-live={held ? "polite" : "off"}>{STATIONS[on].say}</p>
+      </div>
+    </div>
+  );
+}
+
+const TECH_LAYERS: Layer[] = [
+  { id: "business", name: "The business", note: "my family's company", decor: (o) => [[24, 24, 72, 160], [112, 24, 72, 72], [112, 112, 72, 72]].map(([x, y, w, d]) => shade(o, x, y, w, d)) },
+  {
+    id: "site", name: "The website", note: "live: I built it, I run it",
+    decor: (o) => (<><path d={face(o, [[20, 20], [188, 20], [188, 188], [20, 188]])} fill="var(--d-side)" stroke="var(--d-line)" /><path d={face(o, [[20, 20], [188, 20], [188, 44], [20, 44]])} fill="var(--d-mint)" stroke="var(--d-line)" />{[[32, 60, 144, 48], [32, 124, 40, 48], [84, 124, 40, 48], [136, 124, 40, 48]].map(([x, y, w, d]) => shade(o, x, y, w, d, 0.22))}</>),
+  },
+  { id: "agent", name: "HITM Agent", note: "outreach: in use", decor: (o) => (<><Box o={o} x={20} y={88} w={168} d={32} h={8} />{[0, 1, 2, 3].map((i) => <Box key={i} o={o} x={24 + i * 42} y={44} w={30} d={30} h={26} tone={i === 3 ? "mint" : "plain"} />)}</>) },
+  { id: "next", name: "AI drafting", note: "planned, not built yet", decor: (o) => <path d={face(o, [[24, 24], [184, 24], [184, 184], [24, 184]])} fill="none" stroke="var(--d-ink)" strokeDasharray="5 5" opacity=".7" /> },
+  { id: "me", name: "Me", note: "I run the department", hot: true, decor: (o) => (<><Box o={o} x={64} y={64} w={80} d={80} h={22} tone="accent" /><Box o={o} x={86} y={86} w={36} d={36} h={26} z={22} tone="accent" /></>) },
+];
+
 // ---------- Home ----------
 
 // Far corner of the floor is the origin. Projects sit on the far edges, the two computers on the near ones,
@@ -387,6 +456,21 @@ export function HomeDrawing() {
       <figure className={s.figure}>
         <HomeHub />
         <figcaption><b>The hub.</b> One setup for four projects and two computers.</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+export function HumanInTechDrawings() {
+  return (
+    <div className={s.pair}>
+      <figure className={s.figure}>
+        <OutreachLine />
+        <figcaption><b>The outreach line.</b> How HITM Agent takes a lead to a sent email. Nothing goes out without the owner.</figcaption>
+      </figure>
+      <figure className={s.figure}>
+        <PulledApart layers={TECH_LAYERS} title="Human In Tech's technology department, pulled apart" desc="From the bottom up: the business, the live website, HITM Agent, AI drafting which is planned, and me running it all." />
+        <figcaption><b>The technology department.</b> Every layer above the business is mine to build and run.</figcaption>
       </figure>
     </div>
   );

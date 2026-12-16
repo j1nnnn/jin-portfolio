@@ -99,7 +99,7 @@ export const experience: ExperienceEntry[] = [
   },
 ];
 
-export type OtherProjectId = "turf" | "aurora" | "humanintech";
+export type OtherProjectId = "turf" | "aurora";
 
 export type OtherProject = {
   /** Stable: the Skills section cites these as proof. */
@@ -123,13 +123,6 @@ export const otherProjects: OtherProject[] = [
     blurb:
       "A deterministic, engine-free simulation of an 8-faction territory game with a Godot front end; milestones M0 to M3 closed, M4 in progress.",
     stack: ["C#", ".NET 10", "Godot 4", "580+ xUnit tests"],
-  },
-  {
-    id: "humanintech",
-    name: "Human In Tech website",
-    tag: "Family business · live",
-    blurb: "The live website for my family's business, with security headers, consent-gated analytics and SEO structured data.",
-    stack: ["Next.js 14", "TypeScript", "Tailwind"],
   },
   {
     id: "aurora",
@@ -162,12 +155,12 @@ export const skills: Skill[] = [
   { name: "LLM evaluation", group: "AI & Agentic", proofs: ["wf-engineer", "factory"] },
   { name: "RAG pipelines", group: "AI & Agentic", proofs: ["wf-analyst"] },
   { name: "Computer vision", group: "AI & Agentic", proofs: ["prolink"] },
-  { name: "TypeScript", group: "Languages", proofs: ["wf-engineer", "prolink", "hitagent", "humanintech"] },
+  { name: "TypeScript", group: "Languages", proofs: ["wf-engineer", "prolink", "hitagent"] },
   { name: "Python", group: "Languages", proofs: ["prolink", "factory", "jepa", "sweep", "fantasy", "citibike"] },
   { name: "Java", group: "Languages", proofs: ["wf-engineer"] },
   { name: "C# / .NET", group: "Languages", proofs: ["turf"] },
-  { name: "React", group: "Frontend", proofs: ["wf-engineer", "prolink", "citibike", "aurora", "humanintech"] },
-  { name: "Next.js", group: "Frontend", proofs: ["prolink", "humanintech"] },
+  { name: "React", group: "Frontend", proofs: ["wf-engineer", "prolink", "citibike", "aurora", "hitagent"] },
+  { name: "Next.js", group: "Frontend", proofs: ["prolink", "hitagent"] },
   { name: "Three.js", group: "Frontend", proofs: ["jepa"] },
   { name: "deck.gl", group: "Frontend", proofs: ["citibike"] },
   { name: "Angular", group: "Frontend", proofs: ["wf-engineer"] },
@@ -204,3 +197,34 @@ export function proofLabel(id: ProofId): string | undefined {
 
 /** The proofs the skills cite, in the order they first appear: the constellation's inner ring. */
 export const proofs: ProofId[] = [...new Set(skills.flatMap((sk) => sk.proofs))];
+
+/** Something Jin can be hired to build, and the work that proves it. DRAFT (2026-12-16): the wording and the list are Jin's to change. */
+export type Service = { id: "agents" | "apps" | "sites" | "blueprints"; name: string; text: string; proof: { label: string; href: string } };
+
+export const servicesHeading = "What I can build for you";
+export const services: Service[] = [
+  {
+    id: "agents",
+    name: "Agents for the back office",
+    text: "Repeat work like outreach, scored and drafted for you. A person still approves what goes out.",
+    proof: { label: "See HITM Agent at Human In Tech", href: "/work/human-in-tech-agent" },
+  },
+  {
+    id: "apps",
+    name: "AI apps for your customers",
+    text: "A working product with AI inside it, and checks for the times the AI gets something wrong.",
+    proof: { label: "See Pro-Link AI", href: "/work/pro-link-ai" },
+  },
+  {
+    id: "sites",
+    name: "Websites, built and run",
+    text: "Designed, built and kept secure, then looked after once it's live.",
+    proof: { label: "See Human In Tech", href: "/work/human-in-tech-agent" },
+  },
+  {
+    id: "blueprints",
+    name: "Visual blueprints",
+    text: "Your software or your business drawn as a model you can open up, like the drawings on this page.",
+    proof: { label: "See the AI Build Factory's", href: "/work/software-factory" },
+  },
+];

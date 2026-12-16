@@ -5,8 +5,8 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-export type PartId = "wheel" | "map" | "crew" | "vault" | "gate" | "stand";
-export const STACK: PartId[] = ["gate", "vault", "crew", "map", "wheel"];
+export type PartId = "wheel" | "map" | "crew" | "vault" | "gate" | "keel" | "stand";
+export const STACK: PartId[] = ["keel", "gate", "vault", "crew", "map", "wheel"];
 
 export type WebNode = { id: string; label: string; owner: PartId; at: [number, number]; phoneAt?: [number, number]; big?: boolean; minor?: boolean };
 
@@ -30,6 +30,39 @@ export const NODES: WebNode[] = [
   { id: "pr", label: "Pull request", owner: "gate", at: [0.02, -1], phoneAt: [0.1, -0.84] },
   { id: "me", label: "My approval", owner: "gate", at: [-0.58, -0.62], phoneAt: [-0.56, -0.5], big: true },
   { id: "merged", label: "Merged", owner: "gate", at: [-0.96, -0.98], phoneAt: [-0.6, -0.92] },
+  { id: "home", label: "Home Repo", owner: "keel", at: [-0.97, -0.32], phoneAt: [-0.78, -0.16] },
+];
+
+/**
+ * What each opened part is made of: every one is real software, modelled on the part itself.
+ * `on` is where it sits on the part; `tag` is where its label goes, from the part's centre, in part widths.
+ */
+export type Detail = { part: PartId; name: string; note: string; on: [angle: number, r: number, z: number]; tag: [number, number] };
+export const DETAILS: Detail[] = [
+  { part: "wheel", name: "Planner", note: "a time-blocked day", on: [90, 1.07, 0.1], tag: [-0.85, 1.12] },
+  { part: "wheel", name: "Claude", note: "what it runs on today", on: [0, 0, 0.36], tag: [0.35, 1.2] },
+  { part: "wheel", name: "Learning tool", note: "lessons with labs", on: [225, 1.07, 0.15], tag: [-0.35, -1.15] },
+  { part: "wheel", name: "3D builder", note: "software as a map", on: [315, 1.07, 0.15], tag: [1.0, -0.98] },
+  { part: "map", name: "Screens", note: "what people see", on: [90, 1, 0.2], tag: [-0.8, 0.95] },
+  { part: "map", name: "Outside APIs", note: "what it plugs into", on: [0, 1, 0.3], tag: [0.75, 1.02] },
+  { part: "map", name: "Services", note: "the working parts", on: [180, 1, 0.4], tag: [-0.8, -0.95] },
+  { part: "map", name: "Data stores", note: "what it remembers", on: [270, 1, 0.3], tag: [0.75, -0.9] },
+  { part: "crew", name: "Lead: 1", note: "gives out all work", on: [90, 1.5, 0.15], tag: [-0.95, 0.95] },
+  { part: "crew", name: "Ship: 2", note: "combine, write up", on: [45, 1.5, 0.15], tag: [0.02, 1.16] },
+  { part: "crew", name: "Improve: 2", note: "retro, architecture", on: [345, 1.5, 0.15], tag: [0.98, 0.95] },
+  { part: "crew", name: "Plan: 2", note: "spec, tickets", on: [135, 1.5, 0.15], tag: [-1.05, -0.78] },
+  { part: "crew", name: "Build: 3", note: "test first, then code", on: [210, 1.5, 0.15], tag: [-0.2, -1.08] },
+  { part: "crew", name: "Review: 2", note: "never their own work", on: [285, 1.5, 0.15], tag: [0.9, -0.85] },
+  { part: "vault", name: "Firewall", note: "no way to my network", on: [120, 0.9, 0.2], tag: [-0.8, 0.98] },
+  { part: "vault", name: "No keys", note: "none inside", on: [0, 0.9, 0.2], tag: [0.6, 1.06] },
+  { part: "vault", name: "Its own login", note: "a separate Linux user", on: [180, 0.9, 0.2], tag: [-0.65, -0.98] },
+  { part: "vault", name: "No merge rights", note: "that stays with me", on: [300, 0.9, 0.2], tag: [0.8, -0.85] },
+  { part: "gate", name: "Ticket", note: "approved before work starts", on: [135, 0.95, 0.2], tag: [-0.8, 0.9] },
+  { part: "gate", name: "My approval", note: "on every merge", on: [0, 0, 0.25], tag: [0.35, 1.05] },
+  { part: "gate", name: "Pull request", note: "the crew's finished work", on: [315, 0.95, 0.2], tag: [0.75, -0.9] },
+  { part: "keel", name: "Core kit", note: "guards, handoff, pickup", on: [45, 0.85, 0.35], tag: [0.1, 1.06] },
+  { part: "keel", name: "Factory", note: "my first build system", on: [165, 0.95, 0.25], tag: [-0.7, -0.95] },
+  { part: "keel", name: "Business", note: "12 skills, off for code", on: [285, 0.95, 0.25], tag: [0.65, -0.95] },
 ];
 
 /** Directed: the pulses run this way. */
@@ -40,6 +73,7 @@ export const EDGES: [string, string][] = [
   ["lead", "plan"], ["lead", "build"], ["lead", "review"], ["lead", "ship"], ["lead", "improve"],
   ["plan", "build"], ["build", "review"], ["review", "ship"],
   ["ship", "pr"], ["pr", "me"], ["me", "merged"],
+  ["home", "helm"], ["home", "lead"],
 ];
 
 export type Look = "ink" | "paper";
@@ -56,6 +90,8 @@ export type Pose = {
   built: Record<PartId, number>; // 1 = in place, 0 = scattered and gone
   spin: number; // extra turn, radians
   focus: PartId | null;
+  /** Where the focused part comes to, and how big: it slides out of the stack like a drawer. */
+  near: { x: number; y: number; scale: number };
 };
 
 const TAU = Math.PI * 2;
@@ -143,7 +179,19 @@ function ring(b: PartBuilder, r0: number, r1: number, z: number, depth: number, 
   for (let i = 0; i < n; i++) b.add(sector(r0, r1, (i / n) * TAU + gap / 2, ((i + 1) / n) * TAU - gap / 2, depth, steps), at(0, 0, z), tint);
 }
 
+/** A small model set into a part, flat on its face. */
+const inset = (b: PartBuilder, make: (b: PartBuilder) => void, deg: number, r: number, z: number, k: number) => {
+  const a = (deg * Math.PI) / 180;
+  const m = new THREE.Matrix4().makeScale(k, k, k).setPosition(Math.cos(a) * r, Math.sin(a) * r, z);
+  make({ add: (g: THREE.BufferGeometry, own = new THREE.Matrix4(), t: Tint = 0, e = 24) => b.add(g, m.clone().multiply(own), t, e) } as PartBuilder);
+};
+
 function buildWheel(b: PartBuilder) {
+  // Three instruments between the spokes, on a rail of their own: the Helm's three tools.
+  ring(b, 1.04, 1.1, -0.06, 0.07, 8, 0.02, 0, 5);
+  inset(b, NODE_MODELS.planner, 90, 1.07, 0.04, 0.98);
+  inset(b, NODE_MODELS.learn, 225, 1.07, 0.1, 0.95);
+  inset(b, NODE_MODELS.builder, 315, 1.07, 0.06, 0.92);
   ring(b, 1.5, 1.86, 0, 0.26, 8, 0.03, 0, 8);
   ring(b, 1.6, 1.76, 0.17, 0.08, 24, 0.05, 0, 2);
   for (let i = 0; i < 8; i++) {
@@ -160,14 +208,18 @@ function buildWheel(b: PartBuilder) {
   for (let i = 0; i < 8; i++) b.add(cyl(0.035, 0.06, 6), axial(Math.cos((i / 8) * TAU) * 0.49, Math.sin((i / 8) * TAU) * 0.49, 0.2));
 }
 
+/** The four kinds of thing on the map, each at its own corner. */
+const MAPPED: [string, number][] = [["apis", 0], ["screens", Math.PI / 2], ["services", Math.PI], ["data", Math.PI * 1.5]];
+
 function buildMap(b: PartBuilder, rand: () => number) {
   ring(b, 0.3, 1.62, 0, 0.1, 8, 0.015, 0, 1);
   // A small city of software on the plate: screens, services, data stores.
   const spots: [number, number][] = [];
   for (let x = -1.2; x <= 1.21; x += 0.4) for (let y = -1.2; y <= 1.21; y += 0.4) {
     const r = Math.hypot(x, y);
-    if (r > 0.5 && r < 1.36) spots.push([x, y]);
+    if (r > 0.5 && r < 1.36 && !MAPPED.some(([, a]) => Math.hypot(x - Math.cos(a), y - Math.sin(a)) < 0.36)) spots.push([x, y]);
   }
+  MAPPED.forEach(([id, a]) => inset(b, NODE_MODELS[id], (a * 180) / Math.PI, 1, id === "screens" ? 0.09 : 0.2, id === "screens" ? 1.15 : 1.4));
   spots.forEach(([x, y], i) => {
     const h = 0.1 + rand() * 0.34;
     const tint: Tint = i % 11 === 3 ? 1 : i % 7 === 2 ? 2 : 0;
@@ -192,6 +244,12 @@ function buildCrew(b: PartBuilder) {
     b.add(cyl(0.05, 0.16, 8), radial(a, 1.62), t);
     b.add(cyl(0.03, 0.62, 6), radial(a + 0.11, 1.15, 0.2));
   }
+  // A rail round each crew, so the twelve read as six teams: lead, plan, build, review, improve, ship.
+  let from = 0;
+  for (const n of [1, 2, 3, 2, 2, 2]) {
+    b.add(sector(1.76, 1.84, ((from - 0.4) / 12) * TAU + Math.PI / 2, ((from + n - 0.6) / 12) * TAU + Math.PI / 2, 0.16, n * 4), at(0, 0, 0), from ? 0 : 1);
+    from += n;
+  }
 }
 
 function buildVault(b: PartBuilder) {
@@ -204,12 +262,35 @@ function buildVault(b: PartBuilder) {
   }
   for (let i = 0; i < 6; i++) b.add(box(0.62, 0.1, 0.1), at(Math.cos((i / 6) * TAU) * 0.9, Math.sin((i / 6) * TAU) * 0.9, 0, (i / 6) * TAU));
   ring(b, 0.5, 0.62, 0, 0.2, 6, 0.04, 0, 3);
+  // What seals it: a firewall, no keys, its own user, no merge rights.
+  inset(b, (m) => { for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) m.add(box(0.19, 0.1, 0.12), at((x - 0.5) * 0.21 + (y % 2) * 0.06, (y - 1) * 0.12, 0), y === 1 && !x ? 1 : 0); }, 120, 0.9, 0.12, 1.1);
+  inset(b, (m) => { m.add(sector(0.07, 0.13, 0, TAU * 0.999, 0.07, 14), at(-0.1, 0, 0), 1); m.add(box(0.24, 0.05, 0.06), at(0.14, 0, 0), 1); m.add(box(0.05, 0.1, 0.06), at(0.22, -0.06, 0), 1); m.add(box(0.5, 0.045, 0.05), at(0, 0, 0.07, 0.75)); }, 0, 0.9, 0.12, 1.1);
+  inset(b, (m) => { m.add(cyl(0.19, 0.08, 16), axial(0, 0, 0)); m.add(cyl(0.1, 0.16, 16), axial(0, 0, 0.1), 2); }, 180, 0.9, 0.1, 1.1);
+  inset(b, (m) => { m.add(box(0.36, 0.36, 0.06), at(0, 0, 0)); m.add(box(0.36, 0.07, 0.05), at(0, 0, 0.06, 0.78), 1); m.add(box(0.36, 0.07, 0.05), at(0, 0, 0.06, -0.78), 1); }, 300, 0.9, 0.1, 1);
+}
+
+/** Home Repo: the board everything plugs into. Three plugins, with one pin for each of their 18 skills. */
+function buildKeel(b: PartBuilder) {
+  ring(b, 0.24, 1.5, 0, 0.14, 12, 0.015, 0, 2);
+  ring(b, 1.36, 1.5, 0.11, 0.08, 12, 0.08, 0, 2);
+  b.add(cyl(0.22, 0.2, 6), axial(0, 0, 0.02));
+  const plugin = (deg: number, r: number, w: number, d: number, h: number, pins: number, t: Tint) => inset(b, (m) => {
+    m.add(box(w, d, h), at(0, 0, h / 2), t);
+    const cols = Math.min(4, pins), rows = Math.ceil(pins / cols);
+    for (let i = 0; i < pins; i++) m.add(cyl(0.035, 0.07, 8), axial(((i % cols) - (Math.min(cols, pins - Math.floor(i / cols) * cols) - 1) / 2) * 0.12, (Math.floor(i / cols) - (rows - 1) / 2) * 0.13, h + 0.03), t ? 0 : 2);
+  }, deg, r, 0.07, 1);
+  plugin(45, 0.85, 0.66, 0.52, 0.28, 5, 1);
+  plugin(165, 0.9, 0.46, 0.4, 0.18, 1, 0);
+  plugin(285, 0.9, 0.56, 0.5, 0.18, 12, 0);
+  for (let i = 0; i < 3; i++) b.add(box(0.34, 0.05, 0.03), at(Math.cos(((45 + i * 120) * Math.PI) / 180) * 0.38, Math.sin(((45 + i * 120) * Math.PI) / 180) * 0.38, 0.085, ((45 + i * 120) * Math.PI) / 180), 1);
 }
 
 function buildGate(b: PartBuilder) {
   ring(b, 1.28, 1.6, 0, 0.24, 8, 0.03, 0, 6);
   // Iris blades that only open for the mint seal in the middle: my approval.
   for (let i = 0; i < 8; i++) b.add(sector(0.46, 1.3, (i / 8) * TAU, ((i + 0.86) / 8) * TAU, 0.07, 3), at(0, 0, (i % 2) * 0.05));
+  inset(b, NODE_MODELS.ticket, 135, 0.95, 0.16, 1.05);
+  inset(b, NODE_MODELS.pr, 315, 0.95, 0.16, 0.95);
   b.add(cyl(0.44, 0.2, 32), axial(0, 0, 0.06), 2);
   b.add(box(0.09, 0.22, 0.08), at(-0.13, -0.04, 0.2, 0.75));
   b.add(box(0.09, 0.42, 0.08), at(0.08, 0.02, 0.2, -0.62));
@@ -243,6 +324,7 @@ const NODE_MODELS: Record<string, (b: PartBuilder) => void> = {
   ticket(b) { b.add(box(0.42, 0.28, 0.05), at(0, 0, 0)); b.add(box(0.42, 0.07, 0.03), at(0, 0.1, 0.04), 1); },
   pr(b) { b.add(box(0.36, 0.42, 0.05), at(0, 0, 0)); [0, 1, 2].forEach((i) => b.add(box(0.24 - i * 0.04, 0.05, 0.03), at(-0.02, 0.11 - i * 0.11, 0.04), i ? 0 : 2)); },
   me(b) { ring(b, 0.23, 0.31, 0, 0.1, 8, 0.06, 0, 3); b.add(cyl(0.21, 0.12, 24), axial(0, 0, 0), 2); b.add(box(0.045, 0.11, 0.05), at(-0.06, -0.02, 0.08, 0.75)); b.add(box(0.045, 0.21, 0.05), at(0.04, 0.01, 0.08, -0.62)); },
+  home(b) { b.add(box(0.46, 0.34, 0.06), at(0, 0, -0.04)); b.add(box(0.36, 0.12, 0.14), at(0, 0.07, 0.05), 1); b.add(box(0.15, 0.1, 0.08), at(-0.1, -0.08, 0.03)); b.add(box(0.15, 0.1, 0.08), at(0.1, -0.08, 0.03), 2); },
   merged(b) { b.add(box(0.28, 0.28, 0.28), at(0, 0, 0), 2); },
 };
 /** An agent is one cylinder of the engine. */
@@ -337,6 +419,9 @@ export type Machine = {
   frame: (pose: Pose, t: number, dt: number) => void;
   resize: (w: number, h: number) => void;
   look: (l: Look) => void;
+  /** How far a part has come out of the stack, 0 to 1, and one detail on it: its spot and its label, in CSS pixels. */
+  nearness: (id: PartId) => number;
+  detailAt: (d: Detail) => { x: number; y: number; tx: number; ty: number };
   /** Screen position, in CSS pixels, of a part's right edge (for its label) and of a web node. */
   partAt: (id: PartId) => { x: number; y: number };
   nodeAt: (id: string) => { x: number; y: number };
@@ -362,7 +447,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
   const nodePos = NODES.map(() => new THREE.Vector3());
 
   const build: Record<PartId, (b: PartBuilder) => void> = {
-    wheel: buildWheel, map: (b) => buildMap(b, rand), crew: buildCrew, vault: buildVault, gate: buildGate, stand: buildStand,
+    wheel: buildWheel, map: (b) => buildMap(b, rand), crew: buildCrew, vault: buildVault, gate: buildGate, keel: buildKeel, stand: buildStand,
   };
   // A node's index is stored as its target; the real place is looked up when the screen's shape is known.
   const targetAttrs: { attr: THREE.BufferAttribute; nodes: Float32Array }[] = [];
@@ -463,6 +548,9 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
   };
 
   let steerTo = 0, steer = 0;
+  let near = 0, nearZ = 0, nearS = 1, vaultTurn = 0; // the drawer: how far out, and which height it's at
+  const apart = Object.fromEntries(parts.map((p) => [p.id, 0])) as Record<PartId, number>;
+  const LIFT: Record<PartId, number> = { keel: -3, gate: -1.95, vault: -0.9, crew: 0.35, map: 1.55, wheel: 2.85, stand: 0 };
   const v = new THREE.Vector3(), q = new THREE.Vector3(), m4 = new THREE.Matrix4();
   const toScreen = (p: THREE.Vector3) => {
     p.project(camera);
@@ -474,20 +562,26 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
     frame(pose, t, dt) {
       const o = pose.open * pose.open * (3 - 2 * pose.open);
       steer += (steerTo - steer) * Math.min(1, dt * 4);
-      root.position.set(pose.x, pose.y, 0);
-      root.scale.setScalar(pose.scale);
+      const soft = Math.min(1, dt * 4.5);
+      if (pose.focus) nearZ += (LIFT[pose.focus] - nearZ) * (near < 0.03 ? 1 : soft);
+      nearS += (pose.near.scale - nearS) * (near < 0.03 ? 1 : soft);
+      near += ((pose.focus ? 1 : 0) - near) * soft;
+      const scale = mix(pose.scale, nearS, near);
+      root.position.set(mix(pose.x, pose.near.x, near), mix(pose.y, pose.near.y - nearZ * Math.sin(1.02) * scale, near), 0);
+      root.scale.setScalar(scale);
       // Facing the visitor at first; stood on end, wheel up, once it opens. 60 degrees is the drawings' angle.
       root.rotation.set(mix(0.12, -1.02, o), mix(-0.5 + steer * 0.18, 0, o), 0, "XYZ");
-      const turn = t * 0.06 + pose.spin;
-      const lift: Record<PartId, number> = { gate: -2.3, vault: -1.3, crew: -0.02, map: 1.2, wheel: 2.55, stand: 0 };
-      const home: Record<PartId, number> = { wheel: 0.62, map: 0.3, crew: 0, vault: -0.02, gate: -0.42, stand: 0 };
+      if (o < 0.01) vaultTurn = (vaultTurn + dt * 0.084) % TAU; // it stops where it is once the machine opens
+      const home: Record<PartId, number> = { wheel: 0.62, map: 0.3, crew: 0, vault: -0.02, gate: -0.42, keel: -0.68, stand: 0 };
       for (const p of parts) {
-        p.group.position.set(0, 0, p.id === "stand" ? 0 : mix(home[p.id], lift[p.id], o));
-        p.group.rotation.z = p.id === "stand" ? 0 : mix({ wheel: steer * 0.9 + Math.sin(t * 0.35) * 0.16, map: 0, crew: 0, vault: -turn * 1.4, gate: 0, stand: 0 }[p.id], Math.PI / 4 + (p.id === "vault" ? -turn * 0.5 : p.id === "crew" ? turn * 0.6 : 0), o) + pose.spin * (p.id === "wheel" ? 1 : 0);
+        const side = pose.focus ? Math.sign(LIFT[p.id] - LIFT[pose.focus]) : 0;
+        apart[p.id] += (side * 1.7 - apart[p.id]) * soft;
+        p.group.position.set(0, 0, p.id === "stand" ? 0 : mix(home[p.id], LIFT[p.id], o) + apart[p.id]);
+        p.group.rotation.z = p.id === "stand" ? 0 : mix({ wheel: steer * 0.9 + Math.sin(t * 0.35) * 0.16, map: 0, crew: 0, vault: -(vaultTurn > Math.PI ? vaultTurn - TAU : vaultTurn), gate: 0, keel: 0, stand: 0 }[p.id], Math.PI / 4, o) + pose.spin * (p.id === "wheel" ? 1 : 0);
         p.u.uTime.value = t;
         p.u.uScatter.value = 1 - pose.built[p.id] * (p.id === "stand" ? 1 - ss(pose.open, 0, 0.55) : 1);
         p.u.uWeb.value = p.id === "stand" ? 0 : pose.web;
-        const dim = pose.focus && pose.focus !== p.id ? 0.62 : 0;
+        const dim = pose.focus && pose.focus !== p.id ? 0.8 : 0;
         p.u.uDim.value += (dim - p.u.uDim.value) * Math.min(1, dt * 6);
         p.group.visible = p.u.uScatter.value < 0.999;
       }
@@ -539,6 +633,16 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
       (axis.material as THREE.LineDashedMaterial).color.set(c.accent);
       (threads.material as THREE.LineBasicMaterial).color.set(c.line);
       (pulses.material as THREE.MeshBasicMaterial).color.set(c.accent);
+    },
+    nearness: (id) => near * (1 - Math.min(1, Math.abs(nearZ - LIFT[id]) / 0.5)),
+    detailAt({ part, on: [deg, r, z], tag }) {
+      const g = partOf[part].group;
+      root.updateMatrixWorld();
+      const a = THREE.MathUtils.degToRad(deg);
+      const spot = toScreen(v.set(Math.cos(a) * r, Math.sin(a) * r, z).applyMatrix4(g.matrixWorld));
+      const c = toScreen(v.set(0, 0, 0).applyMatrix4(g.matrixWorld));
+      const R = (1.9 * root.scale.x * h) / viewH;
+      return { ...spot, tx: c.x + tag[0] * R, ty: c.y - tag[1] * R };
     },
     partAt(id) {
       const g = partOf[id].group;

@@ -1,5 +1,5 @@
 import { ContactSection } from "@/components/ContactSection";
-import { HomeDrawing } from "@/components/helm/Drawings";
+import { HomeDrawing, HumanInTechDrawings } from "@/components/helm/Drawings";
 import type { Project } from "@/content/projects";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { PatentShader, ShowcaseModel } from "./ShowcaseHero";
@@ -29,6 +29,7 @@ export function ShowcaseCase({ project }: { project: Project }) {
           {/* Newer than the island, so it has no building: its drawing stands in. */}
           {project.id === "home" ? <HomeDrawing /> : <ShowcaseModel id={project.id} ground={project.theme.panel} />}
         </section>
+        {project.id === "hitagent" && <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 20px 64px" }}><HumanInTechDrawings /></div>}
         {project.id === "agent" && <AgentLoop />}
         {/* A co-invented patent and a team project: name Jin's share, never the whole work. */}
         <CaseFacts project={project} builtTitle={project.id === "patent" || project.id === "citibike" ? "My part" : "What I built"} />

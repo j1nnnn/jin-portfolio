@@ -1,6 +1,6 @@
 // PROTOTYPE (branch helm-blueprint): the Builder's Helm home page. The island and the dive are still in
 // src/components, unused here; master keeps them live.
-import { AboutPlate, PartsList, WorkSection } from "@/components/helm/HelmSections";
+import { AboutPlate, PartsList, ServicesPlate, WorkSection } from "@/components/helm/HelmSections";
 import { HelmHome } from "@/components/helm/HelmHome";
 import { experience } from "@/content/personal";
 import { SITE_URL, site } from "@/content/site";
@@ -21,7 +21,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
       />
-      <HelmHome roles={experience} work={<WorkSection />} skills={<PartsList />} about={<AboutPlate />} />
+      <HelmHome roles={experience} work={<WorkSection />} skills={<PartsList />} about={<AboutPlate />} services={<ServicesPlate />} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 // PROTOTYPE: each project as a small model on a drafting plate, in the same hand as Jin's drawings.
+import type { Service } from "@/content/personal";
 import type { ProjectId } from "@/content/projects";
 import { Ball, Box, face, Flag, iso, pts, Tree, type Origin } from "./iso";
 
@@ -114,6 +115,43 @@ const Citi = () => {
   const cells = Array.from({ length: 30 }, (_, i) => ({ c: i % 6, r: Math.floor(i / 6) })).map(({ c, r }) => ({ x: 24 + c * 24.5, y: 24 + r * 28.3 + (c % 2) * 14, h: 6 + Math.round(52 * Math.exp(-(((c - 2.6) ** 2) + (r - 2) ** 2) / 3.2)) + ((c * 7 + r * 3) % 9) }));
   return (<><Base />{cells.sort((a, b) => a.x + a.y - b.x - b.y).map((k) => hex(k.x, k.y, k.h, k.h > 46))}</>);
 };
+
+/** A window standing on the plate, its face to the viewer's left. */
+const Screen = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => {
+  const f = (x0: number, z0: number, x1: number, z1: number) => face(O, [[x + x0, y + 10, z1], [x + x1, y + 10, z1], [x + x1, y + 10, z0], [x + x0, y + 10, z0]]);
+  return (<>
+    <Box o={O} x={x} y={y} w={w} d={10} h={h} />
+    <path d={f(0, h - 16, w, h)} fill="var(--d-accent)" stroke="var(--d-line)" />
+    <path d={f(10, h - 58, w - 10, h - 26)} fill="var(--d-mint)" stroke="var(--d-line)" />
+    <path d={`${f(10, 12, w / 2 - 4, h - 66)} ${f(w / 2 + 4, 12, w - 10, h - 66)}`} fill="var(--d-dark)" stroke="var(--d-line)" />
+  </>);
+};
+
+const SERVICES: Record<Service["id"], () => React.ReactNode> = {
+  // An agent at a desk of letters, with the approval stamp beside it.
+  agents: () => {
+    const [ex, ey] = iso(O, 96, 44, 72);
+    return (<>
+      <Base />
+      <Box o={O} x={66} y={18} w={60} d={52} h={44} /><Box o={O} x={72} y={24} w={48} d={40} h={34} z={48} tone="accent" />
+      <ellipse cx={ex - 14} cy={ey + 18} rx="4" ry="5" fill="#1c1b19" /><ellipse cx={ex + 2} cy={ey + 26} rx="4" ry="5" fill="#1c1b19" />
+      <Box o={O} x={14} y={100} w={142} d={40} h={12} />
+      {[22, 58].map((x) => <Box key={x} o={O} x={x} y={108} w={26} d={24} h={5} z={12} />)}
+      <Box o={O} x={110} y={102} w={34} d={34} h={10} z={12} tone="mint" /><Box o={O} x={121} y={113} w={12} d={12} h={26} z={22} tone="mint" />
+    </>);
+  },
+  apps: () => (<><Base /><Box o={O} x={22} y={22} w={60} d={60} h={26} /><Box o={O} x={34} y={34} w={36} d={36} h={40} z={26} tone="accent" /><path d={face(O, [[50, 82], [56, 82], [56, 108], [50, 108]])} fill="var(--d-accent)" /><path d={face(O, [[82, 50], [116, 50], [116, 56], [82, 56]])} fill="var(--d-accent)" /><Box o={O} x={116} y={26} w={36} d={52} h={30} tone="mint" /><Screen x={26} y={108} w={58} h={100} /><Box o={O} x={110} y={112} w={42} d={42} h={18} /></>),
+  sites: () => (<><Base /><Screen x={24} y={40} w={122} h={118} /><Box o={O} x={24} y={84} w={36} d={56} h={16} /><Box o={O} x={68} y={84} w={36} d={56} h={26} tone="mint" /><Box o={O} x={112} y={84} w={36} d={56} h={12} /></>),
+  blueprints: () => (<>
+    <Base />
+    {[0, 1, 2].map((i) => <Box key={i} o={O} x={26} y={26} w={118} d={118} h={8} z={i * 44} tone={i === 1 ? "accent" : "plain"} />)}
+    {[[36, 36, 34], [84, 40, 18], [40, 88, 22], [92, 92, 30]].map(([x, y, h], i) => <Box key={x + y} o={O} x={x} y={y} w={34} d={34} h={h} z={96} tone={i === 3 ? "mint" : "plain"} />)}
+  </>),
+};
+export function ServicePlate({ id, className }: { id: Service["id"]; className?: string }) {
+  const Model = SERVICES[id];
+  return <svg viewBox="14 -60 372 304" className={className} aria-hidden="true"><Model /></svg>;
+}
 
 const MODELS: Partial<Record<ProjectId, () => React.ReactNode>> = { factory: Factory, jepa: Helm, home: HomeRepo, prolink: ProLink, hitagent: Hitm, sweep: Defense, fantasy: Fantasy, citibike: Citi };
 

@@ -2,13 +2,13 @@
 
 // PROTOTYPE (branch helm-blueprint). The question: what should Jin's home page look like if the Builder's
 // Helm is its theme? One machine behind the page: it assembles, opens, turns into software, and is rebuilt
-// role by role. Two looks to compare: ?look=ink (default) and ?look=paper.
+// role by role. Ink is dark mode and the default; paper is light mode (Jin, 2026-12-16).
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ContactActions } from "@/components/ContactActions";
 import { site } from "@/content/site";
 import type { ExperienceEntry } from "@/content/personal";
-import { createMachine, NODES, STACK, type Look, type Machine, type PartId, type Pose } from "./machine";
+import { createMachine, DETAILS, NODES, STACK, type Look, type Machine, type PartId, type Pose } from "./machine";
 import s from "./helm.module.css";
 
 const PARTS: { id: PartId; name: string; note: string; text: string; credit?: string }[] = [
@@ -17,6 +17,7 @@ const PARTS: { id: PartId; name: string; note: string; text: string; credit?: st
   { id: "crew", name: "The crew", note: "12 Claude Code agents", text: "The AI Build Factory. One agent leads. The others plan, build test-first, review and open pull requests.", credit: "Adapted from another engineer's setup on OpenRig, an open-source framework." },
   { id: "vault", name: "The wall", note: "isolation", text: "The crew works sealed off: no keys, no route to my home network, no merge rights." },
   { id: "gate", name: "The gate", note: "my approval", text: "Nothing gets through on its own. I approve every merge." },
+  { id: "keel", name: "The keel", note: "Home Repo", text: "What everything rests on. One private repo holds my rules, my guards and 18 skills, for every project I connect and both of my computers.", credit: "The idea follows Matt Pocock's Home Repo pattern." },
 ];
 
 /** What each role adds, oldest first: the machine gets built the way the career did. */
@@ -24,10 +25,10 @@ const REVS: { id: string; rev: string; adds: PartId[]; part: string }[] = [
   { id: "wf-intern", rev: "A", adds: ["stand"], part: "the base" },
   { id: "wf-analyst", rev: "B", adds: ["gate", "vault"], part: "the gate and the wall" },
   { id: "wf-engineer", rev: "C", adds: ["crew", "map"], part: "the engine and the map" },
-  { id: "prolink", rev: "D", adds: ["wheel"], part: "the wheel" },
+  { id: "prolink", rev: "D", adds: ["wheel", "keel"], part: "the wheel and the keel" },
 ];
 
-const NAV = [["work", "Work"], ["experience", "Experience"], ["skills", "Skills"], ["about", "About"], ["contact", "Contact"]] as const;
+const NAV = [["work", "Work"], ["experience", "Experience"], ["skills", "Skills"], ["about", "About"], ["services", "Services"], ["contact", "Contact"]] as const;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -40,7 +41,7 @@ const through = (el: HTMLElement | null, vh: number) => {
   return clamp(-r.top / Math.max(1, r.height - vh));
 };
 
-export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntry[]; work: ReactNode; skills: ReactNode; about: ReactNode }) {
+export function HelmHome({ roles, work, skills, about, services }: { roles: ExperienceEntry[]; work: ReactNode; skills: ReactNode; about: ReactNode; services: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const machine = useRef<Machine | null>(null);
   const open = useRef<HTMLElement>(null);
@@ -48,15 +49,18 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
   const build = useRef<HTMLElement>(null);
   const end = useRef<HTMLElement>(null);
   const partTags = useRef<Record<string, HTMLDivElement | null>>({});
+  const detailTags = useRef<(HTMLDivElement | null)[]>([]);
+  const detailLines = useRef<(SVGLineElement | null)[]>([]);
   const nodeTags = useRef<Record<string, HTMLSpanElement | null>>({});
-  const [look, setLook] = useState<Look>("ink");
+  const [look, setLook] = useState<Look | null>(null); // null until the page says which one it opened in
   const [step, setStep] = useState(-1);
   const [role, setRole] = useState(0);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("look") === "paper") setLook("paper");
+    setLook(document.documentElement.dataset.look === "paper" ? "paper" : "ink");
   }, []);
   useEffect(() => {
+    if (!look) return;
     document.documentElement.dataset.look = look;
     machine.current?.look(look);
   }, [look]);
@@ -94,7 +98,7 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
       const hero = phone
         ? { x: 0, y: H * 0.235, scale: W / 6.6 }
         : { x: W * 0.23, y: H * 0.05, scale: Math.min(0.94, (W * 0.5) / 5.8) };
-      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, focus: null, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
+      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, focus: null, near: phone ? { x: 0, y: H * 0.19, scale: W / 5.4 } : { x: W * 0.19, y: -H * 0.01, scale: Math.min(1.16, W / 9.6) }, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
       let now1 = -1;
       let webShown = 0, tagShown = 0;
 
@@ -107,14 +111,17 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
         const p = through(open.current, vh), q = through(web.current, vh);
         const entering = clamp(1 - rOpen.top / vh); // the hero is still leaving
         const o = ease(clamp(entering * 0.55 + p * 4.2));
-        const stack = phone ? { x: -W * 0.16, y: H * 0.17, scale: W / 8.1 } : { x: W * 0.07, y: -H * 0.015, scale: Math.min(0.79, W / 13) };
+        const stack = phone ? { x: -W * 0.16, y: H * 0.17, scale: W / 8.6 } : { x: W * 0.07, y: -H * 0.015, scale: Math.min(0.74, W / 14) };
         pose.open = o;
         pose.x = mix(hero.x, stack.x, o); pose.y = mix(hero.y, stack.y, o); pose.scale = mix(hero.scale, stack.scale, o);
         now1 = p <= 0.1 ? -1 : Math.min(PARTS.length - 1, Math.floor(((p - 0.1) / 0.9) * PARTS.length));
         const webIn = rWeb.top < vh ? clamp((1 - rWeb.top / vh) * 0.35 + q * 1.5) : 0;
         pose.web = webIn;
-        if (now1 >= 0 && webIn === 0) pose.focus = PARTS[now1].id;
-        tagShown = clamp((o - 0.8) * 5) * (1 - clamp(webIn * 8));
+        if (now1 >= 0 && webIn === 0) {
+          pose.focus = PARTS[now1].id;
+          if (pose.focus === "wheel") pose.near.scale *= 0.8; // its handles reach further out
+        }
+        tagShown = (now1 >= 0 ? 0 : 1) * clamp((o - 0.8) * 5) * (1 - clamp(webIn * 8));
         webShown = clamp((webIn - 0.75) * 4);
       } else if (middle) {
         const r = through(build.current, vh) * REVS.length;
@@ -137,6 +144,18 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
         tag.style.opacity = String(tagShown);
         if (tagShown > 0) { const a = m.partAt(id); tag.style.transform = `translate(${a.x}px, ${a.y}px)`; }
       }
+      DETAILS.forEach((d, i) => {
+        const tag = detailTags.current[i], line = detailLines.current[i];
+        if (!tag || !line) return;
+        const k = first && pose.focus === d.part ? clamp((m.nearness(d.part) - 0.7) * 4) : 0;
+        tag.style.opacity = line.style.opacity = String(k);
+        if (k <= 0) return;
+        const a = m.detailAt(d);
+        const half = tag.offsetWidth / 2 + 8, tx = Math.min(window.innerWidth - half, Math.max(half, a.tx)), ty = Math.max(a.ty, 66 + tag.offsetHeight);
+        tag.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, ${d.tag[1] > 0 ? "-100%" : "0"})`;
+        line.setAttribute("x1", String(a.x)); line.setAttribute("y1", String(a.y));
+        line.setAttribute("x2", String(tx)); line.setAttribute("y2", String(ty));
+      });
       for (const n of NODES) {
         const tag = nodeTags.current[n.id];
         if (!tag) continue;
@@ -154,6 +173,12 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
     };
   }, []);
 
+  const switchLook = () => {
+    const next = look === "paper" ? "ink" : "paper";
+    setLook(next);
+    try { localStorage.setItem("look", next); } catch { /* private window: it lasts for this visit */ }
+  };
+
   const goTo = useCallback((el: HTMLElement | null, k: number) => {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
@@ -163,13 +188,17 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
   const byId = (id: string) => roles.find((r) => r.id === id)!;
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-themed="">
       <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
       <div className={s.tags} aria-hidden="true">
         {PARTS.map((p, i) => (
           <div key={p.id} ref={(el) => { partTags.current[p.id] = el; }} className={s.partTag} data-on={step === i ? "" : undefined} data-quiet={step >= 0 && step !== i ? "" : undefined}>
             <i /><b>{p.name}</b><span>{p.note}</span>
           </div>
+        ))}
+        <svg className={s.leaders}>{DETAILS.map((d, i) => <line key={d.part + d.name} ref={(el) => { detailLines.current[i] = el; }} markerStart="url(#spot)" />)}<defs><marker id="spot" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5"><circle cx="3.5" cy="3.5" r="3" /></marker></defs></svg>
+        {DETAILS.map((d, i) => (
+          <div key={d.part + d.name} ref={(el) => { detailTags.current[i] = el; }} className={s.detail}><b>{d.name}</b><span>{d.note}</span></div>
         ))}
         {NODES.map((n) => (
           <span key={n.id} ref={(el) => { nodeTags.current[n.id] = el; }} className={s.nodeTag} data-big={n.big ? "" : undefined} data-minor={n.minor ? "" : undefined}>{n.label}</span>
@@ -179,7 +208,10 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
       <nav className={s.nav} aria-label="Site">
         <a href="#top" className={s.brand}>{site.name}</a>
         <div className={s.links}>{NAV.map(([id, label]) => <a key={id} href={`#${id}`} data-phone={id === "work" || id === "contact" ? "" : undefined}>{label}</a>)}</div>
-        <button type="button" className={s.look} onClick={() => setLook(look === "ink" ? "paper" : "ink")}>{look === "ink" ? "Paper" : "Ink"}</button>
+        <button type="button" className={s.look} onClick={switchLook} aria-label={look === "paper" ? "Switch to dark mode" : "Switch to light mode"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{look === "paper" ? <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /> : <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />}</svg>
+          {look === "paper" ? "Dark" : "Light"}
+        </button>
       </nav>
 
       <main>
@@ -256,7 +288,7 @@ export function HelmHome({ roles, work, skills, about }: { roles: ExperienceEntr
           </div>
         </section>
 
-        <div className={s.solid}>{skills}{about}</div>
+        <div className={s.solid}>{skills}{about}{services}</div>
 
         <section id="contact" ref={end} className={s.hero}>
           <div className={s.heroText}>
