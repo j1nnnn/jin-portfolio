@@ -1,0 +1,48 @@
+/* PROTOTYPE: the drawing sheets. Ink by default; [data-look="paper"] on an ancestor redraws them on paper. */
+.pair {
+  --d-bg: #1c1b19; --d-ink: #f3f1ec; --d-mut: #c8c3b8; --d-hair: rgba(243, 241, 236, 0.32); --d-line: #f3f1ec;
+  --d-top: #3d3a34; --d-side: #2a2824; --d-dark: #201e1b; --d-focal: #57432f;
+  --d-accent: #e89a5c; --d-accent-side: #b36d38; --d-accent-dark: #8a5027; --d-mint: #8fdcb0; --d-mint-side: #5fa981; --d-mint-dark: #467f60;
+  --d-glass: rgba(232, 154, 92, 0.16);
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+:global([data-look="paper"]) .pair {
+  --d-bg: #fffdf8; --d-ink: #24211c; --d-mut: #5f584b; --d-hair: rgba(36, 33, 28, 0.35); --d-line: #24211c;
+  --d-top: #ffffff; --d-side: #e6dfd0; --d-dark: #cfc6b3; --d-focal: #fbdcc6;
+  --d-accent: #e0763a; --d-accent-side: #b9572a; --d-accent-dark: #93431f;
+}
+/* The golf course keeps its own dark green, whichever look the page wears. */
+.pair .course {
+  --d-bg: #0f2419; --d-ink: #f3f1ec; --d-mut: #c9d6c9; --d-hair: rgba(243, 241, 236, 0.35); --d-line: #f3f1ec; --d-accent: #ffab73;
+  --d-top: #234a33; --d-side: #16301f; --d-dark: #102517;
+}
+.figure { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+.figure > div:first-child { flex: 1; }
+.figure figcaption { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--h-mut, var(--muted)); }
+.figure figcaption b { color: var(--h-ink, var(--ink)); }
+.sheet { height: 100%; background: var(--d-bg); color: var(--d-ink); border: 1px solid var(--d-hair); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: center; }
+.scroll { overflow-x: auto; flex: 1; display: flex; align-items: center; }
+.svg { width: 100%; height: auto; display: block; font-family: var(--font-geist), var(--font-plex), sans-serif; }
+.svg :global(.mono) { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.layer { transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s; }
+.sheet:has(input:active) .layer { transition: opacity 0.25s; }
+.slider { display: flex; align-items: center; gap: 14px; padding: 10px 6px 4px; font-size: 14px; color: var(--d-mut); }
+.slider input { flex: 1; accent-color: var(--d-accent); min-height: 28px; }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 2px 0; }
+.steps button { min-height: 40px; min-width: 40px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--d-hair); background: transparent; color: var(--d-ink); font: 600 15px var(--font-geist), sans-serif; text-transform: capitalize; cursor: pointer; }
+.steps button[aria-pressed="true"] { background: var(--d-accent); border-color: var(--d-accent); color: #1c1b19; }
+.steps p { flex: 1 1 260px; margin: 0 0 0 6px; min-height: 3em; display: flex; align-items: center; font-size: 15px; line-height: 1.45; }
+@media (max-width: 960px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .sheet { padding: 8px; }
+  /* Too small for the fine print: keep the names, larger, and let the caption under the drawing say the rest. */
+  .svg :global(.mono), .svg :global(.slip rect) { display: none; }
+  .svg :global(.slip text) { font-size: 29px; paint-order: stroke; stroke: var(--d-bg); stroke-width: 7px; stroke-linejoin: round; }
+  .svg :global(.name) { font-size: 27px; }
+  .steps button { padding: 6px 11px; }
+}

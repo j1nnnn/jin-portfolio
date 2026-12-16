@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { previewMetadata } from "@/content/previews";
 import { site } from "@/content/site";
@@ -15,6 +15,9 @@ const archivo = localFont({
   variable: "--font-archivo",
 });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex" });
+// PROTOTYPE: the drawings' own label fonts.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 const description = `${site.identity}. ${site.subline}.`;
 const preview = previewMetadata("home.png", site.name);
 
@@ -45,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${plex.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${plex.variable} ${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={csp} />
       </head>
