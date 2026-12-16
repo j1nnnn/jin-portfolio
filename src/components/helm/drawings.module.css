@@ -1,4 +1,4 @@
-/* PROTOTYPE: the drawing sheets. Ink by default; In light mode the home page ([data-themed]) redraws them on paper. */
+/* The drawing sheets. Ink by default; in light mode the home page ([data-themed]) redraws them on paper. */
 .pair {
   --d-bg: #1c1b19; --d-ink: #f3f1ec; --d-mut: #c8c3b8; --d-hair: rgba(243, 241, 236, 0.32); --d-line: #f3f1ec;
   --d-top: #3d3a34; --d-side: #2a2824; --d-dark: #201e1b; --d-focal: #57432f;

@@ -1,31 +1,17 @@
 /* Above the page and the case studies' header, below the particle intro (z-index 900), so it never
    covers the intro's controls. */
 .bar {
-  --nav-ink: #1d2a35;
-  --nav-glass: rgba(255, 255, 255, 0.55);
-  --nav-edge: rgba(255, 255, 255, 0.85);
-  --nav-on: rgba(29, 42, 53, 0.1);
+  /* The case study's own colours. */
+  --nav-ink: var(--ink);
+  --nav-glass: color-mix(in srgb, var(--panel) 70%, transparent);
+  --nav-edge: color-mix(in srgb, var(--ink) 18%, transparent);
+  --nav-on: color-mix(in srgb, var(--accent) 22%, transparent);
   position: fixed;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 100;
   font: 500 14px/1 var(--font-plex), system-ui, sans-serif;
-}
-
-.bar[data-tone="dark"] {
-  --nav-ink: #e8eef5;
-  --nav-glass: rgba(10, 16, 30, 0.5);
-  --nav-edge: rgba(255, 255, 255, 0.16);
-  --nav-on: rgba(255, 255, 255, 0.14);
-}
-
-/* A case study's own colours. */
-.bar[data-tone="theme"] {
-  --nav-ink: var(--ink);
-  --nav-glass: color-mix(in srgb, var(--panel) 70%, transparent);
-  --nav-edge: color-mix(in srgb, var(--ink) 18%, transparent);
-  --nav-on: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .links,
@@ -58,13 +44,8 @@
   transition: background 0.2s ease;
 }
 
-.link:hover,
-.link[aria-current] {
+.link:hover {
   background: var(--nav-on);
-}
-
-.link[aria-current] {
-  font-weight: 600;
 }
 
 .link:focus-visible,

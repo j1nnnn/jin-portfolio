@@ -1,4 +1,8 @@
-// PROTOTYPE: each project as a small model on a drafting plate, in the same hand as Jin's drawings.
+"use client";
+
+// A client file only so a plate's shapes aren't sent twice: as a server component, its whole SVG would go
+// into the page's React data as well as its HTML, and slow the first paint (ADR 0006).
+// Each project as a small model on a drafting plate, in the same hand as Jin's drawings.
 import type { Service } from "@/content/personal";
 import type { ProjectId } from "@/content/projects";
 import { Ball, Box, face, Flag, iso, pts, Tree, type Origin } from "./iso";

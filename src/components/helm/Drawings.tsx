@@ -1,13 +1,31 @@
 "use client";
 
-// PROTOTYPE: Jin's two working drawings, redrawn live from the same coordinates. Private details are left
+// Jin's working drawings, redrawn live from the same coordinates. Private details are left
 // out at the source: no machine links or network names, no folder names, and the coach is only "the coach".
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Ball, Box, face, Flag, iso, Plate, pts, Slip, Tree, type Layer, type Origin } from "./iso";
 import s from "./drawings.module.css";
 
 const SIZE = 208;
+
+/** Goes round a drawing's steps by itself until the visitor picks one. The calm version waits for a pick. */
+function useRound(steps: number, every: number): [step: number, pick: (step: number) => void, held: boolean] {
+  const [step, setStep] = useState(0);
+  const [held, setHeld] = useState(false);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (held || reduced) return;
+    const id = setInterval(() => setStep((n) => (n + 1) % steps), every);
+    return () => clearInterval(id);
+  }, [held, reduced, steps, every]);
+  const pick = (n: number) => {
+    setHeld(true);
+    setStep(n);
+  };
+  return [step, pick, held];
+}
 
 /** Layers that rest on each other, with a slider that pulls them apart. */
 function PulledApart({ layers, title, desc }: { layers: Layer[]; title: string; desc: string }) {
@@ -104,16 +122,9 @@ const TRIP: { room: RoomId; say: string; path: [number, number][] }[] = [
 ];
 
 function TeamFloor() {
-  const [step, setStep] = useState(0);
-  const [held, setHeld] = useState(false);
+  const [step, pick, held] = useRound(TRIP.length, 3600);
   const ticket = useRef<SVGGElement>(null);
   const at = useRef<[number, number]>(TRIP[0].path[0]);
-
-  useEffect(() => {
-    if (held) return;
-    const id = setInterval(() => setStep((n) => (n + 1) % TRIP.length), 3600);
-    return () => clearInterval(id);
-  }, [held]);
 
   useEffect(() => {
     const legs = [at.current, ...TRIP[step].path];
@@ -163,7 +174,7 @@ function TeamFloor() {
       </div>
       <div className={s.steps} role="group" aria-label="Follow a ticket">
         {TRIP.map((t, i) => (
-          <button key={t.room} type="button" aria-pressed={i === step} onClick={() => { setHeld(true); setStep(i); }}>{t.room}</button>
+          <button key={t.room} type="button" aria-pressed={i === step} onClick={() => pick(i)}>{t.room}</button>
         ))}
         <p aria-live={held ? "polite" : "off"}>{TRIP[step].say}</p>
       </div>
@@ -212,16 +223,10 @@ function Hole({ i, hot }: { i: number; hot: boolean }) {
 }
 
 function SkillsCourse() {
-  const [hole, setHole] = useState(0);
-  const [held, setHeld] = useState(false);
+  const [hole, pick, held] = useRound(HOLES.length, 3400);
   const ball = useRef<SVGGElement>(null);
   const trail = useRef<SVGPathElement>(null);
   const from = useRef<[number, number]>([300, 150]);
-  useEffect(() => {
-    if (held) return;
-    const id = setInterval(() => setHole((n) => (n + 1) % HOLES.length), 3400);
-    return () => clearInterval(id);
-  }, [held]);
   useEffect(() => {
     const [x, y] = SPOT[hole];
     const to: [number, number] = [hole > 2 ? x - 94 : x + 94, y - 4];
@@ -258,7 +263,7 @@ function SkillsCourse() {
       </div>
       <div className={s.steps} role="group" aria-label="Play a hole">
         {HOLES.map((h, i) => (
-          <button key={h.name} type="button" aria-pressed={i === hole} aria-label={`Hole ${i + 1}, ${h.name.split(":")[0]}`} onClick={() => { setHeld(true); setHole(i); }}>{i + 1}</button>
+          <button key={h.name} type="button" aria-pressed={i === hole} aria-label={`Hole ${i + 1}, ${h.name.split(":")[0]}`} onClick={() => pick(i)}>{i + 1}</button>
         ))}
         <p aria-live={held ? "polite" : "off"}>{HOLES[hole].say}</p>
       </div>
@@ -311,13 +316,7 @@ const STATIONS: { name: string; note: string; say: string; w: number }[] = [
 const stop = (i: number) => 60 + i * 130;
 
 function OutreachLine() {
-  const [on, setOn] = useState(0);
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    if (held) return;
-    const id = setInterval(() => setOn((n) => (n + 1) % STATIONS.length), 3000);
-    return () => clearInterval(id);
-  }, [held]);
+  const [on, pick, held] = useRound(STATIONS.length, 3000);
   const [lx, ly] = iso(LINE, stop(on), 70, 26);
   const letter = on > 1; // a lead is a card until it's drafted
   return (
@@ -348,7 +347,7 @@ function OutreachLine() {
         </svg>
       </div>
       <div className={s.steps} role="group" aria-label="Follow a lead">
-        {STATIONS.map((st, i) => <button key={st.name} type="button" aria-pressed={i === on} onClick={() => { setHeld(true); setOn(i); }}>{st.name}</button>)}
+        {STATIONS.map((st, i) => <button key={st.name} type="button" aria-pressed={i === on} onClick={() => pick(i)}>{st.name}</button>)}
         <p aria-live={held ? "polite" : "off"}>{STATIONS[on].say}</p>
       </div>
     </div>
@@ -388,13 +387,9 @@ const HUB: { id: HubStep; label: string; say: string }[] = [
 const ROUTE = `M ${iso(YARD, 220, 448).join(" ")} L ${iso(YARD, 448, 448).join(" ")} L ${iso(YARD, 448, 220).join(" ")}`;
 
 function HomeHub() {
-  const [step, setStep] = useState<HubStep>("kit");
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    if (held) return;
-    const id = setInterval(() => setStep((now) => HUB[(HUB.findIndex((h) => h.id === now) + 1) % HUB.length].id), 4200);
-    return () => clearInterval(id);
-  }, [held]);
+  const [at, pick, held] = useRound(HUB.length, 4200);
+  const reduced = useReducedMotion();
+  const { id: step, say } = HUB[at];
   const wired = step === "kit" || step === "guards";
   const core = wired || step === "handoff";
   const wire = (x0: number, y0: number, x1: number, y1: number, hot: boolean) => (
@@ -431,7 +426,7 @@ function HomeHub() {
           {slip(296, 294, -22, "Business", 78, step === "business")}
           {slip(220, 424, 50, "Laptop", 70, step === "handoff")}
           {slip(424, 220, 50, "Desktop", 78, step === "handoff")}
-          {step === "handoff" && (
+          {step === "handoff" && !reduced && (
             <g>
               <animateMotion dur="3.6s" repeatCount="indefinite" path={ROUTE} calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".4 0 .3 1" />
               <rect x="-26" y="-24" width="52" height="22" rx="4" fill="var(--d-accent)" stroke="var(--d-bg)" />
@@ -441,10 +436,10 @@ function HomeHub() {
         </svg>
       </div>
       <div className={s.steps} role="group" aria-label="What the hub does">
-        {HUB.map((h) => (
-          <button key={h.id} type="button" aria-pressed={h.id === step} onClick={() => { setHeld(true); setStep(h.id); }}>{h.label}</button>
+        {HUB.map((h, i) => (
+          <button key={h.id} type="button" aria-pressed={i === at} onClick={() => pick(i)}>{h.label}</button>
         ))}
-        <p aria-live={held ? "polite" : "off"}>{HUB.find((h) => h.id === step)!.say}</p>
+        <p aria-live={held ? "polite" : "off"}>{say}</p>
       </div>
     </div>
   );

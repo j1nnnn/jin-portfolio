@@ -1,7 +1,7 @@
 # 4. The dive continues the home page below the island
 
 Date: 2026-11-11
-Status: accepted (Jin chose it from two prototypes; prototype kept on the local branch `prototype/personal-brand`); amends ADR 0002, "the island is the home page"
+Status: superseded by ADR 0006; was accepted (Jin chose it from two prototypes; prototype kept on the local branch `prototype/personal-brand`); amends ADR 0002, "the island is the home page"
 
 ## Context
 

@@ -14,7 +14,7 @@ const LiquidMetal = dynamic(() => import("./three/LiquidMetal"), { ssr: false })
 // The case study's 3D, as client islands: the text around them is server-rendered and ships no
 // JavaScript (ADR 0002). Each waits for the visitor's first move behind a still of itself.
 
-/** The project's building from the island, enlarged and turning. */
+/** The project's building, enlarged and turning. */
 export function ShowcaseModel({ id, ground }: { id: BuildingId; ground: string }) {
   const awake = useFirstInteraction();
   const reduced = useReducedMotion();

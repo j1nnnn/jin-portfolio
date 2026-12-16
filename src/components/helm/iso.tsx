@@ -1,4 +1,4 @@
-// PROTOTYPE: the isometric drafting kit Jin's "Build factory" and "Pro-Link guide" drawings use.
+// The isometric drafting kit Jin's "Build factory" and "Pro-Link guide" drawings use.
 // One rule draws everything: screen x = ox + (x - y), screen y = oy + (x + y) / 2 - z.
 // Colours are CSS variables (--d-*), so a drawing follows the ink or paper look.
 

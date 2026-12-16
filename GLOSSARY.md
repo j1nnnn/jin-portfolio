@@ -1,15 +1,20 @@
 # Glossary
 
 - **Visitor**: anyone reading the site; usually a recruiter or hiring manager, often on a phone.
-- **Island**: the home page's 3D scene, a low-poly island holding one building per featured project.
-- **Island still**: a photo of the island that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live island loads and the still fades out.
-- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's graph) that stands in for the live 3D until the visitor first moves, like the island still.
-- **Building**: a featured project's object on the island. Selecting it opens the project card.
-- **Project card**: the panel that opens when a building is selected: name, status, one-line summary, link to the case study.
-- **Featured work**: Jin's main projects, one building each, in his résumé's order: AI Build Factory, Builder's Helm, Pro-Link AI, HITM Agent, Defense Force, Fantasy Forecast, Citi Bike demand forecasting. The Claude API agent and the patent keep their case studies, linked from Experience.
+- **Machine**: the home page's 3D scene, the Builder's Helm drawn like a blueprint. It comes apart, becomes the web and is rebuilt as the visitor scrolls.
+- **Part**: one layer of the machine, standing for real software: the wheel (Builder's Helm), the map, the crew (the AI Build Factory), the wall, the gate, the keel (Home Repo). The stand only holds it up.
+- **Web**: what the machine's pieces turn into after the last part: its software, wired together.
+- **Drawing**: one of Jin's working blueprints, redrawn live on the site (the team's floor, the pulled-apart layers, the golf course, the outreach line, the hub).
+- **Plate**: a project or a service as one small model on a drafting sheet. It links to the case study.
+- **Look**: ink (dark mode, the default) or paper (light mode).
+- **Still**: a photo of the machine that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live machine takes over.
+- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's graph) that stands in for the live 3D until the visitor first moves, like the machine's still.
+- **Building**: a featured project's low-poly model, on its case study. (From the island home, ADR 0002.)
+- **Featured work**: Jin's main projects, in the home page's Work section. AI Build Factory, Pro-Link AI and Human In Tech lead, each with its drawings; Builder's Helm, Home Repo, Defense Force, Fantasy Forecast and Citi Bike demand forecasting follow as plates. The Claude API agent and the patent keep their case studies, linked from Experience.
 - **AI Build Factory**: Jin's team of 12 Claude Code agents (id `factory`, page `/work/software-factory`). _Software Factory_ now means only its first version, the Python orchestrator. Jin starts the team himself: the first version doesn't hand it work.
 - **Builder's Helm**: Jin's personal AI system: a 3D builder, a learning tool and a planner (id `jepa`, page `/work/jepa`; formerly JEPA).
-- **HITM Agent**: the outreach agent for Jin's family's business (id `hitagent`, page `/work/human-in-tech-agent`; formerly Human In Tech Agent). It has no AI model inside it yet.
+- **Human In Tech**: Jin's family's business, where he runs the whole technology department (id `hitagent`, page `/work/human-in-tech-agent`). One project: the live website and **HITM Agent**, the outreach agent, which has no AI model inside it yet.
+- **Home Repo**: the private repo that holds Jin's rules, guards and skills for every project (id `home`, page `/work/home-repo`).
 - **Defense Force**: Jin's fleet of security agents under one Commander (id `sweep`, page `/work/security-sweep`; formerly Security Sweep).
 - **Goal**: where a project is going, shown on its case study in its own box marked "Not built yet", so it can't read as a feature.
 - **Case study**: a featured project's own page at `/work/<slug>`.
@@ -19,9 +24,7 @@
 - **Reduced-motion mode**: the calm version, shown only when the visitor asks for it with `?motion=reduced` (remembered for the tab), never because of the OS motion setting (ADR 0003): no particle intro, no 3D animation, no scroll-driven motion, content in its final state.
 - **Deploy guard**: the check that runs over the built site before every deploy (pages exist, link previews present, links resolve, no phone number or blocked internal name).
 - **Blocked-name list**: the local, uncommitted list of internal names the deploy guard refuses to publish.
-- **Personal sections**: the home page sections about Jin himself rather than his featured work: About, then Experience, Skills and Other projects. Each is a station in the dive.
-- **Dive**: the home page's continuation below the island. A tall scroll region holds a pinned 3D world the camera flies through as the visitor scrolls; one scroll-progress value (0 to 1) drives the camera and the panels. The calm version has no dive and stacks the personal sections as plain glass panels.
-- **Station**: one personal section's stop in the dive. It owns a slice of the dive's progress; within it the section's panel flies in, holds while it's read (sliding up through the screen if it's taller than the screen), then flies past. The last station stays. Its anchor (`#about`) lands where its panel has arrived.
-- **Placeholder**: copy that holds a place until Jin supplies the real thing (his photo, his personal line). The deploy guard refuses to publish a placeholder.
-- **Skill constellation**: the Skills station's 3D cluster. Skills glow on an outer sphere, coloured by group; their proofs are gold rings on an inner ring, with one line per skill–proof link. Hovering, tapping or focusing a skill (in the cluster or in the Skills list, its HTML twin) lights its proofs; a proof lights the skills it shows.
+- **Personal sections**: the home page sections about Jin himself rather than his featured work: Experience, Skills, About and Services.
+- **Service**: something Jin can build for someone, backed by work he has already done.
+- **Placeholder**: copy that holds a place until Jin supplies the real thing (a screenshot, his personal line). The deploy guard refuses to publish a placeholder.
 - **Proof**: the real work that backs a skill: an experience entry, a featured project or an other project. Every skill on the site has at least one.

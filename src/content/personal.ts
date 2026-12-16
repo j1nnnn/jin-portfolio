@@ -1,10 +1,9 @@
-// Copy for the personal sections below the island ("the dive"). DRAFT from Jin's CV: Jin may edit the
+// Copy for the home page's personal sections. DRAFT from Jin's CV: Jin may edit the
 // wording, but don't add a fact that isn't in cv.md. Never add a phone number or a certification.
 
 import { projects, type ProjectId } from "./projects";
 
-/** The photo placeholder may ship (Jin's call). The line placeholder is kept so the deploy guard can refuse it. */
-export const PHOTO_PLACEHOLDER = "photo goes here";
+/** Never shown: kept so the deploy guard can refuse it. */
 export const PERSONAL_LINE_PLACEHOLDER =
   "Your own two or three sentences go here: what drives you, and who you are outside work.";
 
@@ -31,7 +30,7 @@ export const about = {
   ],
 };
 
-/** One role in the Experience section. Its id is the role's station in the dive and a skill's proof. */
+/** One role in the Experience section. Its id also names it as a skill's proof. */
 export type ExperienceEntry = {
   id: ExperienceId;
   org: string;
@@ -194,9 +193,6 @@ export function proofLabel(id: ProofId): string | undefined {
   if (role) return role.org === "Wells Fargo" ? `${role.org} · ${role.title.split(" · ")[0]}` : role.org;
   return (projects.find((p) => p.id === id) ?? otherProjects.find((p) => p.id === id))?.name;
 }
-
-/** The proofs the skills cite, in the order they first appear: the constellation's inner ring. */
-export const proofs: ProofId[] = [...new Set(skills.flatMap((sk) => sk.proofs))];
 
 /** Something Jin can be hired to build, and the work that proves it. DRAFT (2026-12-16): the wording and the list are Jin's to change. */
 export type Service = { id: "agents" | "apps" | "sites" | "blueprints"; name: string; text: string; proof: { label: string; href: string } };

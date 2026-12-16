@@ -4,7 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 import type { BuildingId } from "@/content/projects";
-import { AgentLab, CamOffice, ClockOffice, Court, DemandHexes, Factory, GolfGreen, Lighthouse, PatentSeal } from "@/components/island/buildings";
+import { AgentLab, CamOffice, ClockOffice, Court, DemandHexes, Factory, GolfGreen, Lighthouse, PatentSeal } from "./buildings";
 
 const BUILDINGS: Record<BuildingId, (p: { reduced: boolean }) => React.JSX.Element> = {
   prolink: GolfGreen,
@@ -39,7 +39,7 @@ function Turntable({ id, reduced, ground }: { id: BuildingId; reduced: boolean; 
   );
 }
 
-/** One building from the island, enlarged on a turntable, for a case-study hero. `onReady`: called once
+/** One building, enlarged on a turntable, for a case-study hero. `onReady`: called once
  * the canvas is set up, so the still standing in for it can go. */
 export default function BuildingShowcase({
   id,

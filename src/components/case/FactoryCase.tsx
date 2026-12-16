@@ -40,7 +40,7 @@ export function FactoryCase({ project }: { project: Project }) {
           <FactoryRun />
         </section>
         <div className={s.factsWrap}>
-          <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 20px 64px" }}>
+          <div className={c.drawings}>
             <FactoryDrawings />
           </div>
           <CaseFacts project={project} />

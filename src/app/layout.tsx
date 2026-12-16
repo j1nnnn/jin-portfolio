@@ -15,9 +15,9 @@ const archivo = localFont({
   variable: "--font-archivo",
 });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex" });
-// PROTOTYPE: the drawings' own label fonts.
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+// The drawings' label fonts. Not preloaded: no page's first paint draws them.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 const description = `${site.identity}. ${site.subline}.`;
 const preview = previewMetadata("home.png", site.name);
 

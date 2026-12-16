@@ -1,9 +1,9 @@
-/* Takes a case study's theme where there is one, the island's colours on the home page. */
+/* Takes the case study's theme. */
 .section {
-  --glass: var(--panel, rgba(255, 255, 255, 0.62));
-  --glass-edge: color-mix(in srgb, var(--ink, #1d2a35) 18%, transparent);
-  background: var(--bg, #f2f6f9);
-  color: var(--ink, #1d2a35);
+  --glass: var(--panel);
+  --glass-edge: color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-plex), system-ui, sans-serif;
 }
 

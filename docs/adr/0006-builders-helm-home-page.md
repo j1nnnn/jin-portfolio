@@ -1,0 +1,26 @@
+# 6. The home page is one machine, the Builder's Helm
+
+Date: 2026-12-16
+Status: accepted (Jin: "This should be our template for now"); supersedes ADR 0004 and the home page of ADR 0002
+
+## Context
+
+The island (ADR 0002) showed projects as separate buildings. Jin wanted the page to say one thing about him: he is a builder and solution architect, with Builder's Helm as the theme. He had also found the drawing style he wants to be known for, visual blueprints of real systems, and wanted the ones he made for the AI Build Factory and Pro-Link AI shown on the site itself.
+
+## Decision
+
+- **One machine** stands behind the page, drawn like a blueprint. Scrolling takes it apart; each part slides out with labels naming the software on it; then the pieces become the web of that software; then Experience builds it again, role by role.
+- **The words are HTML**, in reading order, and don't depend on the 3D. `HelmHome` works out which part and role the scroll is on; `LiveMachine` only illustrates it. Without WebGL the still stays and the words still change. Without JavaScript the parts stand one under another.
+- **Working drawings** (`Drawings.tsx`) are redrawn as live SVG from the same coordinates as Jin's originals. Private details are left out at the source.
+- **Dark and light**: ink is dark mode and the default, paper is light mode. The visitor's choice is remembered in `localStorage`; a script in the layout applies it before the first paint. The case studies keep their own colours for now.
+- **Human In Tech** is one project: the website and HITM Agent together, as the technology department Jin runs.
+- **Services** is a new section: what Jin can build for someone, each backed by work he has done.
+
+## Consequences
+
+- The island and the dive are removed. Their buildings stay on the case studies (`case/three/buildings.tsx`).
+- three.js still waits for the visitor's first move, behind a **still**. The live machine takes over from the still whole, shakes itself loose and locks back together.
+- The still must match the live machine. Its place and size in `helm.module.css` (`.still`) repeat the `hero` pose in `LiveMachine.tsx`: change both. Retake the four stills in `src/components/helm/stills/` when the machine or its colours change: photograph the canvas alone, with no background, at `/?motion=reduced&look=ink` and `look=paper`, at 1440x900 and 390x844 (2x), cropped to the `.still` box.
+- The plates are client components so their shapes aren't sent twice, as HTML and as React data.
+- Speed, local Lighthouse on a simulated phone, served compressed: 76, against 81 for the island home. It was 62 with the machine loading on arrival and 74 before the plates stopped being sent twice. Blocking time is 20 to 40 ms. Most of the rest is the framework charge described in ADR 0002.
+- The scroll through the machine can't be tested in jsdom beyond which words show. Check it by eye at desktop and phone width before merging.

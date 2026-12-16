@@ -1,4 +1,4 @@
-// PROTOTYPE: the home page's solid sections, rendered on the server: the work, the parts list, about.
+// The home page's solid sections, rendered on the server: the work, the parts list, services, about.
 import Link from "next/link";
 import { about, otherProjects, otherProjectsHeading, proofLabel, services, servicesHeading, skillGroups, skills, skillsHeading } from "@/content/personal";
 import { byId, type Project, type ProjectId } from "@/content/projects";
@@ -26,12 +26,12 @@ const REST: ProjectId[] = ["jepa", "home", "sweep", "fantasy", "citibike"];
 
 export function WorkSection() {
   return (
-    <section id="work" className={s.section}>
+    <section id="work" className={s.section} aria-label="Work">
       <h2>The work, drawn up</h2>
       <Lead project={byId("factory")}><FactoryDrawings /></Lead>
       <Lead project={byId("prolink")}><ProLinkDrawings /></Lead>
       <Lead project={byId("hitagent")}><HumanInTechDrawings /></Lead>
-      <ul className={s.plates}>
+      <ul className={s.plates} aria-label="More projects">
         {REST.map(byId).map((p) => (
           <li key={p.id}>
             <Link href={`/work/${p.slug}`} prefetch={false}>
@@ -43,8 +43,8 @@ export function WorkSection() {
         ))}
       </ul>
       <h3 id="projects" className={s.othersTitle}>{otherProjectsHeading}</h3>
-      <ul className={s.others}>
-        {otherProjects.map((p) => <li key={p.id}><b>{p.name}</b><span>{p.tag}</span><p>{p.blurb}</p></li>)}
+      <ul className={s.others} aria-labelledby="projects">
+        {otherProjects.map((p) => <li key={p.id}><b>{p.liveUrl ? <a href={p.liveUrl}>{p.name}</a> : p.name}</b><span>{p.tag}</span><p>{p.blurb}</p></li>)}
       </ul>
     </section>
   );
@@ -53,7 +53,7 @@ export function WorkSection() {
 /** A drawing's parts list: every skill, and the work that proves it. */
 export function PartsList() {
   return (
-    <section id="skills" className={s.section}>
+    <section id="skills" className={s.section} aria-label="Skills">
       <h2>{skillsHeading}</h2>
       <div className={s.bom}>
         {skillGroups.map((g) => (
@@ -70,7 +70,7 @@ export function PartsList() {
 /** What Jin can be hired for. Each one points at work he has already done. */
 export function ServicesPlate() {
   return (
-    <section id="services" className={s.section}>
+    <section id="services" className={s.section} aria-label="Services">
       <h2>{servicesHeading}</h2>
       <ul className={s.services}>
         {services.map((v) => (
@@ -88,7 +88,7 @@ export function ServicesPlate() {
 
 export function AboutPlate() {
   return (
-    <section id="about" className={s.section}>
+    <section id="about" className={s.section} aria-label="About">
       <div className={s.about}>
         <div>
           <h2>{about.heading}</h2>
@@ -96,7 +96,7 @@ export function AboutPlate() {
         </div>
         <div className={s.block}>
           <dl>{about.numbers.map((n) => <div key={n.label}><dt>{n.label}</dt><dd>{n.value}</dd></div>)}</dl>
-          <ul>{about.beyondTheCode.map((b) => <li key={b}>{b}</li>)}</ul>
+          <ul aria-label="Beyond the code">{about.beyondTheCode.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>
       </div>
     </section>

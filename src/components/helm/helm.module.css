@@ -43,20 +43,27 @@
 .nav a { text-decoration: none; padding: 8px 0; }
 .nav a:hover { color: var(--h-acc); }
 .brand { font-family: var(--font-archivo), sans-serif; font-weight: 800; margin-right: auto; white-space: nowrap; }
-.links { display: flex; gap: 26px; }
-.look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.look:hover { border-color: var(--h-acc); }
+.links { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.links a { display: block; }
+.links a[aria-current] { color: var(--h-acc); }
+.menu, .look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.menu:hover, .look:hover { border-color: var(--h-acc); }
+.menu { display: none; }
 .look svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .root main { position: relative; z-index: 2; }
 .root main > section, .section { scroll-margin-top: 56px; }
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(16px, 5vw, 76px) 56px; }
+.hero { position: relative; overflow-x: clip; min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(16px, 5vw, 76px) 56px; }
 .heroText { width: min(540px, 46%); }
 .root .heroText h1, .root .endTitle { font-size: clamp(46px, 6.6vw, 96px); font-weight: 900; line-height: 0.94; }
 .identity { margin: 22px 0 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; color: var(--h-acc); }
 .lede { margin: 14px 0 26px; max-width: 34em; color: var(--h-mut); font-size: 18px; }
 .hero :is(a, button) { --action: var(--h-acc); --glass: color-mix(in srgb, var(--h-bg) 70%, transparent); --glass-edge: var(--h-hair); border-radius: 6px; }
 .root .hero a[href^="mailto"] { color: var(--h-on-acc); box-shadow: none; }
+/* The machine before it's live: a photo of it, in the live one's place and size (LiveMachine's `hero`). */
+.still { position: absolute; z-index: -1; left: 73%; top: 45svh; width: min(96.7svh, 60.3vw); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("./stills/ink-desktop.webp") center / contain no-repeat; transition: opacity 0.25s; pointer-events: none; }
+.still[data-gone] { opacity: 0; }
+:global([data-look="paper"]) .still { background-image: url("./stills/paper-desktop.webp"); }
 .cue { position: absolute; left: clamp(16px, 5vw, 76px); bottom: 22px; margin: 0; font-size: 15px; color: var(--h-mut); }
 .cue::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 12px; border: solid var(--h-acc); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
 
@@ -140,9 +147,14 @@
 
 @media (max-width: 1100px) { .bom { columns: 2; } .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 819px) {
-  .nav { gap: 18px; }
-  .links { gap: 18px; }
-  .links a:not([data-phone]) { display: none; }
+  .nav { gap: 10px; }
+  .menu { display: flex; }
+  .menu, .look { min-height: 44px; }
+  .links { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; gap: 0; padding: 8px clamp(16px, 4vw, 56px) 16px; background: var(--h-bg); border-bottom: 1px solid var(--h-hair); }
+  .links[data-open] { display: flex; }
+  .links a { padding: 11px 0; font-size: 17px; }
+  .still { left: 50%; top: 26.5svh; width: 106vw; background-image: url("./stills/ink-phone.webp"); }
+  :global([data-look="paper"]) .still { background-image: url("./stills/paper-phone.webp"); }
   .hero { align-items: flex-end; padding-bottom: 64px; }
   .heroText { width: 100%; }
   .lede { font-size: 16px; margin: 10px 0 18px; }
@@ -174,4 +186,13 @@
   .role { padding: 20px; }
   .role header { margin: -20px -20px 16px; padding: 9px 20px; }
   .role li { font-size: 15px; }
+}
+
+/* No JavaScript: nothing scrolls the parts past, so they stand one under another. */
+@media (scripting: none) {
+  .open, .web { height: auto; }
+  .open .stage, .web .stage { position: static; height: auto; padding: 40px clamp(16px, 5vw, 76px); }
+  .open .say, .web .say { position: static; width: auto; max-width: 620px; margin-bottom: 36px; opacity: 1; transform: none; }
+  .ticks, .cue, .menu, .look { display: none; }
+  .links { display: flex; position: static; flex-flow: row wrap; padding: 0; gap: 4px 18px; border: 0; }
 }

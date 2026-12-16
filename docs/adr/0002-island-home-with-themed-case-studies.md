@@ -1,7 +1,7 @@
 # 2. The island is the home page; each case study has its own theme
 
 Date: 2026-11-08
-Status: accepted (Jin chose it from four prototypes; prototype kept on branch `prototype/portfolio-draft-1`)
+Status: accepted (Jin chose it from four prototypes; prototype kept on branch `prototype/portfolio-draft-1`); the home page is superseded by ADR 0006, the case studies stand
 
 ## Context
 
