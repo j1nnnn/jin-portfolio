@@ -67,3 +67,7 @@ Software Factory, JEPA, Human In Tech Agent and Security Sweep are now AI Build 
 - Each project keeps its `id`, `slug` and address, so old links still open.
 - The AI Build Factory's console still replays the first version, Software Factory, and is labelled that way: the first version and the 12-agent team are not one automated system.
 - The buildings, themes and stills are unchanged.
+
+## Superseded in part, 2026-12-17
+
+ADR 0006 replaced the island home page and, for the AI Build Factory, this page design: its network graph, particle intro and own fonts are gone. The other case studies still follow this record until they become blueprint pages.

@@ -21,10 +21,10 @@ vi.mock("@/components/case/three/SwingFigure", () => ({
     return <div data-testid="swing-figure" />;
   },
 }));
-vi.mock("@/components/case/three/NetworkGraph", () => ({
+vi.mock("@/components/helm/LiveCrew", () => ({
   default: ({ onReady }: { onReady?: () => void }) => {
     queueMicrotask(() => onReady?.());
-    return <div data-testid="network-graph" />;
+    return <div data-testid="crew" />;
   },
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
@@ -77,15 +77,15 @@ describe("a case study's hero", () => {
     await vi.waitFor(() => expect(still).toHaveClass("gone"));
   });
 
-  it("holds the AI Build Factory's network graph back behind a still of it", async () => {
+  it("holds the AI Build Factory's crew back behind a still of it", async () => {
     const { container } = render(<FactoryCase project={project("factory")} />);
-    expect(screen.queryByTestId("network-graph")).not.toBeInTheDocument();
-    expect(stills(container)).toContain("/case/factory-graph-desktop.webp");
-    const still = container.querySelector('img[src="/case/factory-graph-desktop.webp"]')!.closest("picture")!;
+    expect(screen.queryByTestId("crew")).not.toBeInTheDocument();
+    const still = container.querySelector(".crewStill")!;
+    expect(still).not.toHaveAttribute("data-gone");
 
     act(() => void window.dispatchEvent(new Event("keydown")));
-    expect(await screen.findByTestId("network-graph")).toBeInTheDocument();
-    await vi.waitFor(() => expect(still).toHaveClass("gone"));
+    expect(await screen.findByTestId("crew")).toBeInTheDocument();
+    await vi.waitFor(() => expect(still).toHaveAttribute("data-gone"));
   });
 
   it("shows the AI Build Factory's finished run until the visitor's first move, then replays it", () => {

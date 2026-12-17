@@ -13,7 +13,7 @@
 - **Course**: where the page is among its stops, as one number. Scrolling changes it and turns the helm; turning the helm changes it and scrolls.
 - **Sail**: to glide to a stop through everything on the way. Any move of the visitor's own ends it.
 - **Still**: a photo of the machine that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live machine takes over.
-- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's graph) that stands in for the live 3D until the visitor first moves, like the machine's still.
+- **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's crew) that stands in for the live 3D until the visitor first moves, like the machine's still.
 - **Building**: a featured project's low-poly model, on its case study. (From the island home, ADR 0002.)
 - **Featured work**: Jin's main projects, in the home page's Work section. AI Build Factory, Pro-Link AI and Human In Tech lead, each with its drawings; Builder's Helm, Home Repo, Defense Force, Fantasy Forecast and Citi Bike demand forecasting follow as plates. The Claude API agent and the patent keep their case studies, linked from Experience.
 - **AI Build Factory**: Jin's team of 12 Claude Code agents (id `factory`, page `/work/software-factory`). _Software Factory_ now means only its first version, the Python orchestrator. Jin starts the team himself: the first version doesn't hand it work.
@@ -23,9 +23,11 @@
 - **Defense Force**: Jin's fleet of security agents under one Commander (id `sweep`, page `/work/security-sweep`; formerly Security Sweep).
 - **Goal**: where a project is going, shown on its case study in its own box marked "Not built yet", so it can't read as a feature.
 - **Case study**: a featured project's own page at `/work/<slug>`.
-- **Theme**: a case study's colours, type and signature visual.
-- **Particle intro**: the title page that opens every case study: particles form the project's name, then burst to reveal the page. Drawn on a 2D canvas, not WebGL.
 - **Contact actions**: the ways on to Jin: Email, What I can build for you, Book a call (once there's a booking link) and Copy email address. The résumé is one link, in About.
+- **Blueprint page**: a case study in the home page's look, dark or light, that opens as the project's part of the machine and comes apart as the visitor scrolls. The AI Build Factory's is the first.
+- **Crew**: the AI Build Factory's part of the machine: an engine with one cylinder for each of the 12 agents, in six teams. On its own page the teams come out one at a time, then the wall goes up round them and the gate closes on Jin's approval.
+- **Theme**: a case study's colours, type and signature visual. A blueprint page uses the look instead.
+- **Particle intro**: the title page that opens every case study but a blueprint page: particles form the project's name, then burst to reveal the page. Drawn on a 2D canvas, not WebGL.
 - **Reduced-motion mode**: the calm version, shown only when the visitor asks for it with `?motion=reduced` (remembered for the tab), never because of the OS motion setting (ADR 0003): no particle intro, no 3D animation, no scroll-driven motion, content in its final state.
 - **Deploy guard**: the check that runs over the built site before every deploy (pages exist, link previews present, links resolve, no phone number or blocked internal name).
 - **Blocked-name list**: the local, uncommitted list of internal names the deploy guard refuses to publish.

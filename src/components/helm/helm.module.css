@@ -183,9 +183,8 @@
 .nav a:hover { color: var(--h-acc); }
 .links { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
 .links a { display: block; }
-.menu { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.menu { display: none; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .menu:hover { border-color: var(--h-acc); }
-.menu { display: none; }
 @media (max-width: 819px) {
   .nav { gap: 10px; }
   .links { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; gap: 0; padding: 8px clamp(16px, 4vw, 56px) 16px; background: var(--h-bg); border-bottom: 1px solid var(--h-hair); }

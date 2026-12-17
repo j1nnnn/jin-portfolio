@@ -10,7 +10,7 @@ import Page from "./[slug]/page";
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/components/case/three/SwingFigure", () => ({ default: () => <div data-testid="swing-figure" /> }));
-vi.mock("@/components/case/three/NetworkGraph", () => ({ default: () => <div data-testid="network-graph" /> }));
+vi.mock("@/components/helm/LiveCrew", () => ({ default: ({ step }: { step: number }) => <div data-testid="crew" data-step={step} /> }));
 vi.mock("@/components/case/three/BuildingShowcase", () => ({ default: () => <div data-testid="building-showcase" /> }));
 vi.mock("@/components/case/three/LiquidMetal", () => ({ default: () => <div data-testid="liquid-metal" /> }));
 vi.mock("@/components/intro/ParticleField", () => ({ default: () => <div data-testid="particle-field" /> }));
@@ -202,7 +202,8 @@ describe("the navigation bar", () => {
     async (slug) => {
       await visit(slug);
       const bar = screen.getByRole("navigation", { name: "Site" });
-      expect(within(bar).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      // The list of sections: a page in the blueprint look has Jin's name in its bar too.
+      expect(within(within(bar).getByRole("list")).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
         ["Work", "/#work"],
         ["Experience", "/#experience"],
         ["Skills", "/#skills"],
@@ -328,6 +329,57 @@ describe("Pro-Link AI case study", () => {
 });
 
 describe("AI Build Factory case study", () => {
+  it("shows each team, then the wall, then Jin's approval, as the visitor scrolls the crew open", async () => {
+    await visit("software-factory");
+    act(() => void window.dispatchEvent(new Event("pointermove")));
+    const machine = await screen.findByTestId("crew");
+    // jsdom has no layout: the region is 11 screens tall, and `progress` of the way past.
+    const vh = window.innerHeight, scrollable = 10 * vh;
+    const crew = screen.getByRole("region", { name: "The crew" });
+    const scrollTo = (progress: number) => {
+      vi.spyOn(crew, "getBoundingClientRect").mockReturnValue({ top: -progress * scrollable, height: scrollable + vh } as DOMRect);
+      act(() => void window.dispatchEvent(new Event("scroll")));
+    };
+    const shown = () => [...crew.querySelectorAll("[data-on] h2")].map((h) => h.textContent);
+
+    scrollTo(0);
+    expect(shown()).toEqual(["Twelve agents, six jobs"]);
+    const seen: string[] = [];
+    for (let p = 0.12; p <= 1; p += 0.02) {
+      scrollTo(p);
+      const [name, ...more] = shown();
+      expect(more).toEqual([]);
+      if (seen.at(-1) !== name) seen.push(name!);
+      expect(machine).toHaveAttribute("data-step", String(seen.length - 1)); // the words and the 3D agree
+    }
+    expect(seen).toEqual(["Lead", "Plan", "Build", "Review", "Ship", "Improve", "The wall", "My approval"]);
+  });
+
+  it("gives each of the 12 agents one cylinder and one job", async () => {
+    const { CREW } = await import("@/components/helm/crew");
+    const teams = CREW.filter((c) => c.agents);
+    const cylinders = teams.flatMap((c) => c.agents!.map((_, i) => c.first! + i)).sort((a, b) => a - b);
+    expect(cylinders).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    for (const c of teams) expect(c.count).toBe(`${c.agents!.length} ${c.agents!.length === 1 ? "agent" : "agents"}`);
+  });
+
+  it("opens straight on the crew, with no particle intro in front of it", async () => {
+    await visit("software-factory");
+    expect(screen.queryByRole("button", { name: "Skip intro" })).not.toBeInTheDocument();
+  });
+
+  it("lets a visitor on a phone open the bar's menu, and close it with Escape", async () => {
+    const user = userEvent.setup();
+    await visit("software-factory");
+    const menu = screen.getByRole("button", { name: "Menu" });
+    await user.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    await user.tab();
+    await user.keyboard("{Escape}");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+  });
+
   it("replays one ticket's run in a console while the pipeline marks its current stage", async () => {
     vi.useFakeTimers();
     try {
