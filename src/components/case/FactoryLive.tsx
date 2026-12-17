@@ -1,31 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { BASE_PATH } from "@/content/site";
 import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import s from "./FactoryCase.module.css";
 
-const NetworkGraph = dynamic(() => import("./three/NetworkGraph"), { ssr: false });
-
 // The AI Build Factory case study's client islands; the text around them is server-rendered (ADR 0002).
-
-/** The graph behind the page. It is three.js: it loads on the visitor's first move, behind a still of it. */
-export function FactoryGraph() {
-  const awake = useFirstInteraction();
-  const reduced = useReducedMotion();
-  const [live, setLive] = useState(false);
-  return (
-    <div className={s.graph} aria-hidden="true">
-      <picture className={live ? `${s.still} ${s.gone}` : s.still}>
-        <source media="(max-aspect-ratio: 1/1)" srcSet={`${BASE_PATH}/case/factory-graph-phone.webp`} />
-        <img src={`${BASE_PATH}/case/factory-graph-desktop.webp`} alt="" />
-      </picture>
-      {awake && <NetworkGraph reduced={reduced} onReady={() => setLive(true)} />}
-    </div>
-  );
-}
 
 // The console replays the first version, Software Factory, not the 12-agent team, and says so.
 // Each line belongs to a pipeline stage. The lines restate cv.md's description of the first version; they are illustrative, not captured output, and the console's label says so.

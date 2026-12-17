@@ -141,26 +141,26 @@ export function CaseFacts({ project, builtTitle = "What I built" }: { project: P
   );
 }
 
-function ProjectLink({ label, to }: { label: string; to: Project }) {
+function ProjectLink({ label, to, plain }: { label: string; to: Project; plain?: boolean }) {
   return (
     <nav className={s.next} aria-label={label}>
       <span>{label}</span>
-      <Link href={`/work/${to.slug}`} className={s.nextLink} style={{ color: to.theme.accent }}>
+      <Link href={`/work/${to.slug}`} className={s.nextLink} style={plain ? undefined : { color: to.theme.accent }}>
         {to.name}
       </Link>
     </nav>
   );
 }
 
-/** The ways on: the next and previous featured projects, wrapping round at either end. */
-export function NextProject({ project }: { project: Project }) {
+/** The ways on: the next and previous featured projects, wrapping round at either end. `plain` keeps this page's own colour. */
+export function NextProject({ project, plain }: { project: Project; plain?: boolean }) {
   const i = projects.findIndex((p) => p.id === project.id);
   const next = projects[(i + 1) % projects.length];
   const previous = projects[(i - 1 + projects.length) % projects.length];
   return (
     <div className={s.ways}>
-      <ProjectLink label="Next project" to={next} />
-      <ProjectLink label="Previous project" to={previous} />
+      <ProjectLink label="Next project" to={next} plain={plain} />
+      <ProjectLink label="Previous project" to={previous} plain={plain} />
     </div>
   );
 }
