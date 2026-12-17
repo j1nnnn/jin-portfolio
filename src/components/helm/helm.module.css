@@ -39,29 +39,22 @@
 .nodeTag { position: absolute; left: 0; top: 0; opacity: 0; padding: 2px 8px; border-radius: 4px; background: color-mix(in srgb, var(--h-bg) 86%, transparent); font-size: 14px; white-space: nowrap; }
 .nodeTag[data-big] { font-size: 17px; font-weight: 600; color: var(--h-acc); }
 
-.nav { position: fixed; z-index: 5; inset: 0 0 auto 0; display: flex; align-items: center; gap: 28px; padding: 12px clamp(16px, 4vw, 56px); background: color-mix(in srgb, var(--h-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--h-hair); font-size: 15px; font-weight: 500; }
-.nav a { text-decoration: none; padding: 8px 0; }
-.nav a:hover { color: var(--h-acc); }
 .brand { font-family: var(--font-archivo), sans-serif; font-weight: 800; margin-right: auto; white-space: nowrap; }
-.links { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
-.links a { display: block; }
-.links a[aria-current] { color: var(--h-acc); }
-.menu, .look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.menu:hover, .look:hover { border-color: var(--h-acc); }
-.menu { display: none; }
+.look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.look:hover { border-color: var(--h-acc); }
 .look svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .root main { position: relative; z-index: 2; }
 .root main > section, .section { scroll-margin-top: 56px; }
 .hero { position: relative; overflow-x: clip; min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(16px, 5vw, 76px) 56px; }
-.heroText { width: min(540px, 46%); }
+.heroText { width: min(480px, 37%); }
 .root .heroText h1, .root .endTitle { font-size: clamp(46px, 6.6vw, 96px); font-weight: 900; line-height: 0.94; }
 .identity { margin: 22px 0 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; color: var(--h-acc); }
 .lede { margin: 14px 0 26px; max-width: 34em; color: var(--h-mut); font-size: 18px; }
 .hero :is(a, button) { --action: var(--h-acc); --glass: color-mix(in srgb, var(--h-bg) 70%, transparent); --glass-edge: var(--h-hair); border-radius: 6px; }
 .root .hero a[href^="mailto"] { color: var(--h-on-acc); box-shadow: none; }
 /* The machine before it's live: a photo of it, in the live one's place and size (LiveMachine's `hero`). */
-.still { position: absolute; z-index: -1; left: 73%; top: 45svh; width: min(96.7svh, 60.3vw); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("./stills/ink-desktop.webp") center / contain no-repeat; transition: opacity 0.25s; pointer-events: none; }
+.still { position: absolute; z-index: -1; left: 72%; top: 45svh; width: min(80.2svh, 50vw); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("./stills/ink-desktop.webp") center / contain no-repeat; transition: opacity 0.25s; pointer-events: none; }
 .still[data-gone] { opacity: 0; }
 :global([data-look="paper"]) .still { background-image: url("./stills/paper-desktop.webp"); }
 .cue { position: absolute; left: clamp(16px, 5vw, 76px); bottom: 22px; margin: 0; font-size: 15px; color: var(--h-mut); }
@@ -140,6 +133,7 @@
 .bom dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--h-mut); }
 
 .about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.about a { color: var(--h-acc); font-weight: 600; text-underline-offset: 4px; }
 .about p { max-width: 40em; color: var(--h-mut); margin: 20px 0 0; }
 .block { border: 1px solid var(--h-hair); background: var(--h-card); padding: 26px 28px; }
 .block ul { margin: 24px 0 0; padding: 18px 0 0; border-top: 1px solid var(--h-hair); list-style: none; font-size: 15px; }
@@ -147,13 +141,8 @@
 
 @media (max-width: 1100px) { .bom { columns: 2; } .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 819px) {
-  .nav { gap: 10px; }
-  .menu { display: flex; }
-  .menu, .look { min-height: 44px; }
-  .links { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; gap: 0; padding: 8px clamp(16px, 4vw, 56px) 16px; background: var(--h-bg); border-bottom: 1px solid var(--h-hair); }
-  .links[data-open] { display: flex; }
-  .links a { padding: 11px 0; font-size: 17px; }
-  .still { left: 50%; top: 26.5svh; width: 106vw; background-image: url("./stills/ink-phone.webp"); }
+  .look { min-height: 44px; }
+  .still { left: 50%; top: 24.5svh; width: 94.5vw; background-image: url("./stills/ink-phone.webp"); }
   :global([data-look="paper"]) .still { background-image: url("./stills/paper-phone.webp"); }
   .hero { align-items: flex-end; padding-bottom: 64px; }
   .heroText { width: 100%; }
@@ -188,11 +177,98 @@
   .role li { font-size: 15px; }
 }
 
+/* Steering (HelmNav, HelmWheel). --course is the page's place among its eight stops, set on every scroll. */
+.helmNav { --course: 0; --step: 45deg; font-weight: 500; }
+.topBar { position: fixed; z-index: 5; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(16px, 4vw, 56px); font-size: 15px; pointer-events: none; }
+.topBar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; background: linear-gradient(var(--h-bg) 45%, transparent); }
+.helmNav[data-start] .topBar::before { display: none; }
+.topBar > * { pointer-events: auto; }
+.topBar .brand { margin: 0; padding: 8px 0; text-decoration: none; }
+.topBar .look { background: color-mix(in srgb, var(--h-bg) 80%, transparent); }
+.dock { position: fixed; z-index: 5; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.dock:active { cursor: grabbing; }
+.stops { list-style: none; margin: 0; padding: 0; }
+.stops a { flex: none; text-decoration: none; white-space: nowrap; -webkit-user-drag: none; }
+.stops a[aria-current] { color: var(--h-acc); }
+@media (hover: hover) { .stops a:hover { color: var(--h-acc); } }
+
+/* The helm in your hands, half below the edge of the screen. */
+.dock { --r: 150px; left: 50%; bottom: calc(var(--r) * -1.42); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin-left: calc(var(--r) * -1); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dock::before { content: ""; position: absolute; z-index: -1; inset: -62px -120px 0; background: radial-gradient(closest-side, var(--h-bg) 62%, transparent); pointer-events: none; }
+.dockWheel { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: inherit; transform: rotate(calc(var(--course) * var(--step) * -1)); }
+.dockWheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dockWheel path, .dockWheel circle { fill: var(--d-side); stroke: var(--d-line); stroke-width: 1.6; }
+.dockWheel .hub, .dockWheel [data-on] .grip { fill: var(--d-accent); }
+.dock .stops li { position: absolute; left: 50%; top: 50%; width: 0; height: 0; display: flex; align-items: center; justify-content: center; transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 20px)); transition: opacity 0.3s; }
+.dock .stops a { padding: 6px 12px; font-size: 15px; }
+.dock .stops a[aria-current] { font-size: 18px; font-weight: 700; }
+.dock .stops li[data-far="2"] { opacity: 0.35; }
+.dock .stops li[data-far="3"], .dock .stops li[data-far="4"] { opacity: 0; }
+
+/* Tapped: it comes all the way up, with every place readable. */
+.dock[data-open] { transform: translateY(calc(var(--r) * -1.42 - 92px)); }
+.dock[data-open]::before { inset: -84px; border-radius: 50%; background: var(--h-bg); box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--h-bg) 80%, transparent); }
+.dock[data-open] .stops li { opacity: 1; transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 46px)); }
+.dock[data-open] .stops a { transform: rotate(calc((var(--course) - var(--i)) * var(--step))); }
+
+/* The big wheel on the first page, in the same box as its still. */
+.take { position: absolute; left: 72%; top: 45svh; width: min(80.2svh, 50vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.takeHold { position: absolute; left: 45.2%; top: 51.1%; width: 88%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; cursor: grab; touch-action: pan-y; }
+.take[data-rail] .takeHold { cursor: pointer; }
+.take[data-turning] .takeHold { cursor: grabbing; }
+.take ul { list-style: none; margin: 0; padding: 0; opacity: var(--show, 1); }
+.take li { position: absolute; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
+.take li[data-side="left"] { justify-content: flex-end; }
+.take li[data-side="right"] { justify-content: flex-start; }
+.take li[data-side="mid"] { align-items: flex-end; }
+.root .take li[data-side="mid"] a { padding-bottom: 0; }
+.root .take a { padding: 10px 8px; border-radius: 4px; font-size: 17px; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--h-ink); transition: color 0.2s; }
+.root .take li[data-on] a { color: var(--h-acc); }
+/* What's at the place the wheel points to, under the machine. */
+.root .reading { position: absolute; left: 45.2%; top: 99.5%; display: grid; justify-items: center; gap: 2px; margin: 0; transform: translateX(-50%); text-align: center; text-wrap: nowrap; pointer-events: none; opacity: var(--show, 1); }
+.reading b { font: 800 22px/1.2 var(--font-archivo), sans-serif; color: var(--h-acc); }
+.reading span { font-size: 15px; color: var(--h-mut); }
+
+@media (min-width: 1240px) { .heroText { width: min(480px, 41%); } }
+@media (min-width: 1100px) {
+  /* The big wheel is the helm on the first page; the one in your hands rises as you leave it. */
+  .helmNav[data-start] .dock:not([data-open]) { transform: translateY(150px); }
+}
+@media (max-width: 1099px) {
+  /* No room round the ring for its names: the one it points at shows while it's turned, and the small helm is up from the start. */
+  .take li, .reading span { display: none; }
+  .root .reading { top: 91%; padding: 4px 14px; border-radius: 5px; background: var(--h-bg); opacity: 0; transition: opacity 0.2s; }
+  .root .take:is([data-turning], [data-rail]) .reading { opacity: 1; }
+}
+@media (min-width: 820px) {
+  .root .revs { padding-bottom: 118px; }
+}
+@media (max-width: 819px) {
+  .dock { --r: 124px; bottom: calc(var(--r) * -1.5); }
+  .dock[data-open] { --r: 98px; transform: translateY(calc(var(--r) * -1.5 - 88px)); }
+  .dock[data-open] .stops li { transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 40px)); }
+  .dock .stops a { font-size: 14px; }
+  .root .say { bottom: 130px; }
+  .root .web .say { bottom: auto; }
+  .root .ticks { bottom: 104px; }
+  .root .hero { padding-bottom: 106px; }
+  .root .cue { display: none; }
+  .take { left: 50%; top: 24.5svh; width: 94.5vw; }
+}
+
+@media (max-width: 359px) {
+  .dock[data-open] { --r: 76px; }
+  .dock .stops a { padding-inline: 6px; }
+}
+
 /* No JavaScript: nothing scrolls the parts past, so they stand one under another. */
 @media (scripting: none) {
   .open, .web { height: auto; }
   .open .stage, .web .stage { position: static; height: auto; padding: 40px clamp(16px, 5vw, 76px); }
   .open .say, .web .say { position: static; width: auto; max-width: 620px; margin-bottom: 36px; opacity: 1; transform: none; }
-  .ticks, .cue, .menu, .look { display: none; }
-  .links { display: flex; position: static; flex-flow: row wrap; padding: 0; gap: 4px 18px; border: 0; }
+  .ticks, .cue, .look, .dockWheel, .take { display: none; }
+  .root .dock { position: static; width: auto; height: auto; margin: 0; padding: 72px clamp(16px, 5vw, 76px) 0; transform: none; }
+  .dock::before { display: none; }
+  .dock .stops { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .dock .stops li[data-far] { position: static; width: auto; height: auto; opacity: 1; transform: none; }
 }

@@ -4,11 +4,23 @@ import { useEffect, useRef, type RefObject } from "react";
 import s from "./helm.module.css";
 import { createMachine, type Machine, type Pose } from "./machine";
 import { clamp, DETAILS, NODES, partAt, PARTS, REVS, STACK, through, type PartId } from "./parts";
+import { aim, HEADINGS, KING } from "./course";
 import { useLook } from "./useLook";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ALL: PartId[] = [...STACK, "stand"];
+
+/** How the machine acts out each place while the wheel points at it: turned, its layers parted, its pieces loose. */
+const ACTS: Record<string, { yaw?: number; pitch?: number; parted?: number; loose?: number }> = {
+  how: { yaw: -0.32, parted: 1 }, // it opens
+  work: { yaw: -0.5 }, // seen from the side: everything that's in it
+  experience: {}, // it's built again, role by role (below)
+  skills: { loose: 0.15 }, // every nut and bolt
+  about: { yaw: 0.5, pitch: -0.12 }, // face to face
+  services: { pitch: 0.55 }, // from above, as on a plan
+  contact: { yaw: 0.25, pitch: 0.08 },
+};
 
 /** The page's regions the machine plays to: taken apart, turned into the web, built role by role, whole again. */
 export type Regions = Record<"open" | "web" | "build" | "end", RefObject<HTMLElement | null>>;
@@ -37,6 +49,7 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
       return; // no WebGL: the still stays
     }
     machine.current = m;
+    aim.railAt = m.railAt; // the canvas fills the screen, so its pixels are the screen's
     // The canvas's own box, not the window's: a phone's address bar changes the window as it scrolls.
     const fit = () => m.resize(el.clientWidth, el.clientHeight);
     fit();
@@ -45,7 +58,10 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
     if (!reduced) window.addEventListener("pointermove", onMove, { passive: true });
 
     const t0 = performance.now();
-    let last = t0, raf = 0, spin = 0, drawn = false;
+    let last = t0, raf = 0, spin = 0, drawn = false, helm: number | null = null, pull = 0;
+    let acting = "", since = 0; // the place being acted out, and for how long
+    const view = { yaw: 0, pitch: 0, parted: 0 };
+    const held = Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number>; // how much of each part is in place
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000), t = reduced ? 0 : (now - t0) / 1000;
@@ -60,9 +76,9 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
 
       // The hero's place and size are also the still's, in helm.module.css (.still): change both.
       const hero = phone
-        ? { x: 0, y: H * 0.235, scale: W / 6.6 }
-        : { x: W * 0.23, y: H * 0.05, scale: Math.min(0.94, (W * 0.5) / 5.8) };
-      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, focus: null, near: phone ? { x: 0, y: H * 0.19, scale: W / 5.4 } : { x: W * 0.19, y: -H * 0.01, scale: Math.min(1.16, W / 9.6) }, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
+        ? { x: 0, y: H * 0.255, scale: W / 7.4 }
+        : { x: W * 0.22, y: H * 0.05, scale: Math.min(0.78, W * 0.0715) };
+      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, helm: null, ring: { built: 0, lit: -1 }, view, focus: null, near: phone ? { x: 0, y: H * 0.19, scale: W / 5.4 } : { x: W * 0.19, y: -H * 0.01, scale: Math.min(1.16, W / 9.6) }, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
       let webShown = 0, tagShown = 0;
 
       if (first) {
@@ -74,10 +90,34 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
           const order = part === "stand" ? 0 : STACK.indexOf(part) + 0.6;
           pose.built[part] = 1 - 0.62 * hello * Math.sin(Math.PI * ease(clamp((t - order * 0.13) / 2.2)));
         });
+        // While the visitor points the wheel at a place, the machine acts it out. It's whole again before it opens.
+        const pointed = HEADINGS.findIndex((x) => x.stop === aim.stop), id = aim.held && !reduced && entering < 0.02 ? HEADINGS[pointed]?.id ?? "" : "";
+        if (id !== acting) { acting = id; since = t; }
+        const act = ACTS[id] ?? {}, soft = 1 - Math.exp(-6 * dt);
+        view.yaw += ((act.yaw ?? 0) - view.yaw) * soft;
+        view.pitch += ((act.pitch ?? 0) - view.pitch) * soft;
+        view.parted += ((act.parted ?? 0) - view.parted) * soft;
+        ALL.forEach((part) => {
+          const rev = REVS.findIndex((r) => r.adds.includes(part));
+          const to = id === "experience" ? (t - since > 0.35 + rev * 0.5 ? 1 : 0) : 1 - (part === "stand" ? 0 : act.loose ?? 0);
+          held[part] += (to - held[part]) * (1 - Math.exp(-7 * dt));
+          pose.built[part] *= held[part];
+        });
+        pose.ring = { built: 1 - ease(clamp(entering * 2.2)), lit: pointed };
+        aim.place?.(m.namesAt(), 1 - clamp(entering * 5));
         const o = ease(clamp(entering * 0.55 + p * 4.2));
         const stack = phone ? { x: -W * 0.16, y: H * 0.17, scale: W / 8.6 } : { x: W * 0.07, y: -H * 0.015, scale: Math.min(0.74, W / 14) };
         pose.open = o;
         pose.x = mix(hero.x, stack.x, o); pose.y = mix(hero.y, stack.y, o); pose.scale = mix(hero.scale, stack.scale, o);
+        // On the first page the wheel points where the visitor does, with a little weight behind it.
+        const heading = HEADINGS.find((x) => x.stop === aim.stop);
+        const turned = aim.turn ?? (heading ? heading.deg - KING + Math.sin(t * 0.5) * 1.6 : 0);
+        const to = (turned * Math.PI) / 180;
+        helm ??= to; // it takes over from the still, which points there already
+        pull += (to - helm) * (aim.turn === null ? 46 : 260) * dt;
+        pull *= Math.exp(-(aim.turn === null ? 8 : 26) * dt);
+        helm = reduced ? to : helm + pull * dt;
+        pose.helm = helm * (1 - o);
         const out = partAt(p);
         const webIn = rWeb.top < vh ? clamp((1 - rWeb.top / vh) * 0.35 + q * 1.5) : 0;
         pose.web = webIn;
@@ -88,6 +128,7 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
         tagShown = (out >= 0 ? 0 : 1) * clamp((o - 0.8) * 5) * (1 - clamp(webIn * 8));
         webShown = clamp((webIn - 0.75) * 4);
       } else if (middle) {
+        view.yaw = view.pitch = view.parted = 0;
         const r = through(build.current, vh) * REVS.length;
         pose.x = phone ? 0 : -W * 0.22; pose.y = phone ? H * 0.25 : -H * 0.005; pose.scale = phone ? W / 7.2 : Math.min(0.78, (W * 0.42) / 5.8);
         const lead = clamp(1 - rBuild.top / vh);
@@ -134,6 +175,7 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", fit);
       window.removeEventListener("pointermove", onMove);
+      aim.railAt = null;
       m.dispose();
       machine.current = null;
     };

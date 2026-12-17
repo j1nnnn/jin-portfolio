@@ -8,6 +8,7 @@ import type { ExperienceEntry, ExperienceId } from "@/content/personal";
 import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { HelmNav } from "./HelmNav";
+import { HelmWheel } from "./HelmWheel";
 import s from "./helm.module.css";
 import type { Regions } from "./LiveMachine";
 import { partAt, PARTS, progressOfPart, REVS, roleAt, through } from "./parts";
@@ -70,10 +71,11 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
             <ContactActions />
           </div>
           <div className={s.still} data-gone={live ? "" : undefined} aria-hidden="true" />
-          <p className={s.cue} aria-hidden="true">Scroll to take it apart</p>
+          <HelmWheel />
+          <p className={s.cue} aria-hidden="true">Turn the wheel, or scroll</p>
         </section>
 
-        <section ref={regions.open} className={s.open} aria-label="How I build">
+        <section id="how" ref={regions.open} className={s.open} aria-label="How I build">
           <div className={s.stage}>
             <div className={s.say} data-on={step === -1 ? "" : undefined}>
               <h2>Step inside how I build</h2>
@@ -142,7 +144,7 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
           <div className={s.heroText}>
             <h2 className={s.endTitle}>Contact</h2>
             <p className={s.lede}>{site.subline}.</p>
-            <ContactActions />
+            <ContactActions services={false} />
           </div>
         </section>
       </main>

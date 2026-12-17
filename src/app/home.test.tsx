@@ -1,11 +1,12 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { experience, otherProjects, proofLabel, skills } from "@/content/personal";
 import { projects } from "@/content/projects";
 import { track } from "@/lib/analytics";
-import { askForCalmVersion, bringOnScreen, setReducedMotion, takeOffScreen } from "@/test/setup";
+import { askForCalmVersion, setReducedMotion, takeOffScreen } from "@/test/setup";
+import { aim, notch } from "@/components/helm/course";
 import Home from "./page";
 
 // Boundaries faked for Seam A: the analytics client, and the 3D machine, since WebGL can't run in jsdom.
@@ -51,9 +52,7 @@ describe("home page", () => {
   it("offers ways to reach Jin", () => {
     render(<Home />);
     expect(hero.link("Email")).toHaveAttribute("href", "mailto:devj49i@outlook.com");
-    const resume = hero.link("Download résumé");
-    expect(resume).toHaveAttribute("href", "/resume.pdf");
-    expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf"); // saved under his name, not "resume.pdf"
+    expect(hero.link("What I can build for you")).toHaveAttribute("href", "/#services");
     // No booking link yet: the button stays off until Jin has one.
     expect(screen.queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
   });
@@ -69,21 +68,28 @@ describe("home page", () => {
   it("counts which contact action a visitor uses", async () => {
     const user = userEvent.setup();
     render(<Home />);
-    for (const name of ["Email", "Download résumé"]) {
+    for (const name of ["Email", "What I can build for you"]) {
       const link = hero.link(name);
       link.addEventListener("click", (e) => e.preventDefault()); // jsdom can't navigate
       await user.click(link);
     }
     await user.click(hero.copy());
-    expect(vi.mocked(track).mock.calls).toEqual([["email"], ["resume"], ["copy_email"]]);
+    expect(vi.mocked(track).mock.calls).toEqual([["email"], ["services"], ["copy_email"]]);
   });
 
   it("offers the same ways to reach Jin again in the Contact section", () => {
     render(<Home />);
     const contact = region("Contact");
     expect(within(contact).getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:devj49i@outlook.com");
-    expect(within(contact).getByRole("link", { name: "Download résumé" })).toHaveAttribute("href", "/resume.pdf");
     expect(within(contact).getByRole("button", { name: "Copy email address" })).toBeInTheDocument();
+  });
+
+  it("is a site for people with something to build: the résumé is one link, in About", () => {
+    render(<Home />);
+    const resume = screen.getByRole("link", { name: "Download résumé" });
+    expect(region("About")).toContainElement(resume);
+    expect(resume).toHaveAttribute("href", "/resume.pdf");
+    expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf"); // saved under his name, not "resume.pdf"
   });
 
   it("puts its sections in the menu's order", () => {
@@ -395,14 +401,48 @@ describe("the Services section", () => {
   });
 });
 
-describe("the navigation bar", () => {
-  const bar = () => screen.getByRole("navigation", { name: "Site" });
-  const menu = () => within(bar()).getByRole("button", { name: "Menu" });
+// jsdom has no layout, so the helm's stops are laid out by hand: 1000px apart, in a window 700px high.
+// The calm version sails there at once, so a test can read where the page went.
+describe("the helm", () => {
+  const helm = () => screen.getByRole("navigation", { name: "Site" });
+  const wheel = () => within(helm()).getByRole("button", { name: "Show every section" });
+  const stop = (name: string) => within(helm()).getByRole("link", { name });
+  // The helm reads the scroll once a frame, so what it marks is a moment behind.
+  const expectMarked = (name: string) => vi.waitFor(() => expect(within(helm()).getAllByRole("link").filter((a) => a.hasAttribute("aria-current")).map((a) => a.textContent)).toEqual([name]));
+  const STOPS = ["top", "how", "work", "experience", "skills", "about", "services", "contact"];
+  const NAV = 56; // the top bar's height: a section stops below it
+  const scrollPage = (y: number) => act(() => {
+    window.scrollY = y;
+    window.dispatchEvent(new Event("scroll"));
+  });
 
-  it("links to the home page's sections, each of which exists", () => {
+  const askForFullMotion = () => window.history.replaceState(null, "", "/");
+
+  beforeEach(() => {
+    askForCalmVersion();
+    vi.spyOn(window, "scrollTo").mockImplementation(((to: ScrollToOptions) => {
+      window.scrollY = to.top!;
+      window.dispatchEvent(new Event("scroll"));
+    }) as typeof window.scrollTo);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(9000);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const i = STOPS.indexOf(this.id);
+      return new DOMRect(0, i < 0 ? 0 : i * 1000 - window.scrollY, 300, i < 0 ? 300 : 1000);
+    });
+    window.innerHeight = 700;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.scrollY = 0;
+    window.innerHeight = 768;
+  });
+
+  it("links to every stop on the page, each of which exists", () => {
     render(<Home />);
-    const links = within(within(bar()).getByRole("list")).getAllByRole("link");
+    const links = within(within(helm()).getByRole("list")).getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Start", "#top"],
+      ["How I build", "#how"],
       ["Work", "#work"],
       ["Experience", "#experience"],
       ["Skills", "#skills"],
@@ -413,34 +453,185 @@ describe("the navigation bar", () => {
     for (const a of links) expect(document.querySelector(a.getAttribute("href")!)).toBeInTheDocument();
   });
 
-  it("folds into a Menu button a phone visitor can open, and close from the keyboard", async () => {
+  it("marks the stop in view as the page scrolls", async () => {
+    render(<Home />);
+    await expectMarked("Start");
+    scrollPage(4000 - NAV);
+    await expectMarked("Skills");
+    scrollPage(5000 - NAV);
+    await expectMarked("About");
+  });
+
+  it("sails to the stop a visitor picks, and puts it in the address", async () => {
     const user = userEvent.setup();
     render(<Home />);
-    expect(menu()).toHaveAttribute("aria-expanded", "false");
-    await user.click(menu());
-    expect(menu()).toHaveAttribute("aria-expanded", "true");
-    await user.tab(); // onto the first link
+    await user.click(stop("Services"));
+    expect(window.scrollY).toBe(6000 - NAV);
+    await expectMarked("Services");
+    expect(window.location.hash).toBe("#services");
+  });
+
+  it("comes up with every section when tapped, and goes down once one is chosen", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+    expect(wheel()).toHaveAttribute("aria-expanded", "false");
+    await user.click(wheel());
+    expect(wheel()).toHaveAttribute("aria-expanded", "true");
+    await user.click(stop("Work"));
+    expect(wheel()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("can be worked from the keyboard: it comes up for the names, arrows steer, Escape puts it down", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+    act(() => wheel().focus());
+    await user.tab(); // onto the first name
+    expect(stop("Start")).toHaveFocus();
+    expect(wheel()).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{ArrowRight}");
+    expect(stop("How I build")).toHaveFocus();
+    expect(window.scrollY).toBe(1000);
     await user.keyboard("{Escape}");
-    expect(menu()).toHaveAttribute("aria-expanded", "false");
-    expect(menu()).toHaveFocus();
+    expect(wheel()).toHaveAttribute("aria-expanded", "false");
+    expect(wheel()).toHaveFocus();
   });
 
-  it("closes the menu once the visitor has chosen a section", async () => {
+  it("sails there in full motion too, and a second press goes one further", async () => {
+    const user = userEvent.setup();
+    askForFullMotion();
+    render(<Home />);
+    act(() => stop("Start").focus());
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(window.scrollY).toBeLessThan(1000); // on its way, not there at once
+    await vi.waitFor(() => expect(window.scrollY).toBe(2000 - NAV), { timeout: 4000 });
+  });
+
+  it("gives the page back when the visitor scrolls during a sail, or leaves", async () => {
+    const user = userEvent.setup();
+    askForFullMotion();
+    const { unmount } = render(<Home />);
+    const settled = async () => {
+      const y = window.scrollY;
+      await new Promise((r) => setTimeout(r, 100));
+      return window.scrollY === y;
+    };
+    await user.click(stop("Contact"));
+    await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    fireEvent.wheel(window);
+    expect(await settled()).toBe(true);
+    await user.click(stop("Contact"));
+    expect(await settled()).toBe(false);
+    unmount();
+    expect(await settled()).toBe(true);
+  });
+
+  it("leaves the browser's own Back shortcut alone", async () => {
     const user = userEvent.setup();
     render(<Home />);
-    await user.click(menu());
-    await user.click(within(bar()).getByRole("link", { name: "Services" }));
-    expect(menu()).toHaveAttribute("aria-expanded", "false");
+    scrollPage(4000 - NAV);
+    act(() => stop("Skills").focus());
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    expect(window.scrollY).toBe(4000 - NAV);
   });
 
-  it("marks the section in view", () => {
+  it("steers the page while it's turned by hand, then settles on the nearest stop", async () => {
     render(<Home />);
-    const marked = () => within(bar()).getAllByRole("link").filter((a) => a.hasAttribute("aria-current")).map((a) => a.textContent);
-    expect(marked()).toEqual([]);
-    act(() => bringOnScreen(region("Skills")));
-    expect(marked()).toEqual(["Skills"]);
-    act(() => { takeOffScreen(region("Skills")); bringOnScreen(region("About")); });
-    expect(marked()).toEqual(["About"]);
+    HTMLElement.prototype.setPointerCapture ??= () => {};
+    // The wheel's centre is at 150, 150. From its top, a turn to the left brings the next stops up.
+    fireEvent.pointerDown(wheel(), { button: 0, clientX: 150, clientY: 10 });
+    const at = (deg: number) => ({ clientX: 150 + 140 * Math.sin((deg * Math.PI) / 180), clientY: 150 - 140 * Math.cos((deg * Math.PI) / 180) });
+    fireEvent.pointerMove(wheel(), at(-45));
+    fireEvent.pointerMove(wheel(), at(-80));
+    expect(window.scrollY).toBeGreaterThan(1500);
+    expect(window.scrollY).toBeLessThan(2000 - NAV);
+    fireEvent.pointerUp(wheel(), at(-80));
+    expect(window.scrollY).toBe(2000 - NAV);
+    await expectMarked("Work");
+  });
+});
+
+describe("the first page's big wheel", () => {
+  const names = () => screen.getByRole("list", { name: "Steer to" });
+  const lit = () => [...names().querySelectorAll("[data-on]")].map((li) => li.textContent);
+
+  it("says what's at the place a visitor points it to", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+    expect(lit()).toEqual(["How I build"]);
+    expect(screen.getByText("The two systems behind my projects, taken apart")).toBeInTheDocument();
+
+    await user.hover(within(names()).getByRole("link", { name: "Work" }));
+    expect(lit()).toEqual(["Work"]);
+    expect(screen.getByText("AI Build Factory, Pro-Link AI, Human In Tech and more")).toBeInTheDocument();
+  });
+
+  describe("under the visitor's hand", () => {
+    const sailed = () => window.location.hash;
+    const hold = () => names().previousElementSibling!;
+    // The wheel's box is 1000px across, so its hub is at 452, 511.
+    const at = (deg: number) => ({ clientX: 452 + 200 * Math.cos((deg * Math.PI) / 180), clientY: 511 - 200 * Math.sin((deg * Math.PI) / 180), button: 0, pointerType: "mouse" });
+    beforeEach(() => {
+      askForCalmVersion();
+      vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 1000));
+      HTMLElement.prototype.setPointerCapture ??= () => {};
+    });
+    afterEach(() => {
+      aim.railAt = null;
+      vi.restoreAllMocks();
+    });
+
+    it("goes where it points when it's turned and let go", () => {
+      render(<Home />);
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerMove(hold(), at(50));
+      expect(lit()).toEqual(["Work"]);
+      expect(sailed()).toBe("");
+      fireEvent.pointerUp(hold(), at(50));
+      expect(sailed()).toBe("#work");
+    });
+
+    it("stays put at a tap", () => {
+      render(<Home />);
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerUp(hold(), at(90));
+      expect(sailed()).toBe("");
+    });
+
+    it("goes to the rail a visitor clicks, and forgets it when the mouse moves off", () => {
+      render(<Home />);
+      aim.railAt = () => 4; // the 3D's answer: About's rail
+      fireEvent.pointerMove(hold(), at(17));
+      expect(lit()).toEqual(["About"]);
+      fireEvent.pointerDown(hold(), at(17));
+      fireEvent.pointerUp(hold(), at(17));
+      expect(sailed()).toBe("#about");
+
+      window.history.replaceState(null, "", "/?motion=reduced");
+      aim.railAt = () => -1;
+      fireEvent.pointerLeave(hold());
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerUp(hold(), at(90));
+      expect(sailed()).toBe("");
+    });
+  });
+
+  it("clings to each place as it's turned, and lets go half way to the next", () => {
+    // "How I build" is at a turn of 132.5, "Work" 36.7 degrees further round, at 95.8.
+    expect(notch(132.5)).toEqual({ i: 0, turn: 132.5 });
+    const nudged = notch(128.5); // 4 degrees of hand moves the wheel less than 2
+    expect(nudged.i).toBe(0);
+    expect(132.5 - nudged.turn).toBeGreaterThan(0);
+    expect(132.5 - nudged.turn).toBeLessThan(2);
+    expect(notch(115).i).toBe(0);
+    expect(notch(113).i).toBe(1);
+    expect(notch(114.17).turn).toBeCloseTo(114.17, 1); // no jump where one place hands over to the next
+  });
+
+  it("has every section round it as a link", () => {
+    render(<Home />);
+    const names = within(screen.getByRole("list", { name: "Steer to" })).getAllByRole("link");
+    expect(names.map((a) => a.getAttribute("href"))).toEqual(["#how", "#work", "#experience", "#skills", "#about", "#services", "#contact"]);
   });
 });
 

@@ -132,9 +132,6 @@ export function CaseFacts({ project, builtTitle = "What I built" }: { project: P
           </ul>
         </Block>
       )}
-      {project.privateRepo && (
-        <p className={s.private}>Private repository. I&apos;m happy to walk through the code in an interview.</p>
-      )}
       {project.link && (
         <a className={s.external} href={project.link.href} target="_blank" rel="noopener noreferrer">
           {project.link.label}

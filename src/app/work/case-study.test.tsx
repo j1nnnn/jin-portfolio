@@ -38,10 +38,14 @@ describe("case study page", () => {
     expect(screen.getByRole("link", { name: "← Back home" })).toHaveAttribute("href", "/#work");
   });
 
-  it("says a private project's code is private, and offers no link to it", async () => {
+  it("offers no link to a private project's code", async () => {
     await visit("jepa");
-    expect(screen.getByText("Private repository. I'm happy to walk through the code in an interview.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /github/i })).not.toBeInTheDocument();
+  });
+
+  it.each(projects.map((p) => p.slug))("shows the work on /work/%s and leaves its code out of it", async (slug) => {
+    await visit(slug);
+    expect(document.body).not.toHaveTextContent(/interview|private repository/i);
   });
 
   it("links the patent to its public record", async () => {
@@ -50,7 +54,6 @@ describe("case study page", () => {
     expect(record).toHaveAttribute("href", "https://patents.google.com/patent/US12470530B2/en");
     expect(record).toHaveAttribute("target", "_blank");
     expect(record).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.queryByText(/Private repository/)).not.toBeInTheDocument();
   });
 
   it("leads the visitor on to the next project, wrapping round after the last", async () => {
@@ -93,19 +96,18 @@ describe("case study page", () => {
 
       const email = within(contact).getByRole("link", { name: "Email" });
       expect(email).toHaveAttribute("href", "mailto:devj49i@outlook.com");
-      const resume = within(contact).getByRole("link", { name: "Download résumé" });
-      expect(resume).toHaveAttribute("href", "/resume.pdf");
-      expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf");
+      const services = within(contact).getByRole("link", { name: "What I can build for you" });
+      expect(services).toHaveAttribute("href", "/#services");
       expect(within(contact).queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
 
-      for (const link of [email, resume]) {
+      for (const link of [email, services]) {
         link.addEventListener("click", (e) => e.preventDefault()); // jsdom can't navigate
         await user.click(link);
       }
       await user.click(within(contact).getByRole("button", { name: "Copy email address" }));
       expect(await navigator.clipboard.readText()).toBe("devj49i@outlook.com");
       expect(within(contact).getByRole("status")).toHaveTextContent("Email address copied");
-      expect(vi.mocked(track).mock.calls).toEqual([["email"], ["resume"], ["copy_email"]]);
+      expect(vi.mocked(track).mock.calls).toEqual([["email"], ["services"], ["copy_email"]]);
     },
   );
 });
