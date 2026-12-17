@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { deflateSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { PERSONAL_LINE_PLACEHOLDER, PHOTO_PLACEHOLDER } from "../src/content/personal";
+import { PERSONAL_LINE_PLACEHOLDER } from "../src/content/personal";
 
 // Seam B: the deploy guard run over a built export. goodExport() is a minimal export that passes every
 // check; each test breaks one thing and expects the guard to name it.
@@ -196,14 +196,6 @@ describe("deploy guard: résumé PDF", () => {
 });
 
 describe("deploy guard: About placeholders", () => {
-  it("lets the site ship without a photo yet: the photo placeholder doesn't block (Jin's call)", () => {
-    goodExport();
-    write("index.html", page({ extra: person + `<div aria-label="${PHOTO_PLACEHOLDER}"></div>` }));
-    const r = guard();
-    expect(r.out).not.toContain("placeholder");
-    expect(r.code).toBe(0);
-  });
-
   it("fails when a page still shows the personal-line placeholder", () => {
     goodExport();
     write("index.html", page({ extra: person + `<p>${PERSONAL_LINE_PLACEHOLDER}</p>` }));

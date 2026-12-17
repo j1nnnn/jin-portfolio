@@ -162,7 +162,6 @@ for (const f of files.filter((p) => p.toLowerCase().endsWith(".pdf"))) {
 }
 
 // 6. The About section's personal-line placeholder doesn't ship: that line must be Jin's own words.
-// (The photo placeholder may ship: Jin's call, the site can go live before he adds a photo.)
 // Read from the personal-sections module, so it can't drift; if the guard can't find it there, it
 // stops rather than check nothing.
 const personalSource = readFileSync(new URL("../src/content/personal.ts", import.meta.url), "utf8");

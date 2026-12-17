@@ -1,7 +1,10 @@
 // DRAFT content for the case studies. Every claim is quoted or closely paraphrased from cv.md or
 // article-digest.md (career-ops). Don't add a number or a claim that isn't in one of those files.
 
-export type ProjectId = "prolink" | "factory" | "jepa" | "hitagent" | "sweep" | "fantasy" | "citibike" | "agent" | "patent";
+export type ProjectId = "prolink" | "factory" | "jepa" | "home" | "hitagent" | "sweep" | "fantasy" | "citibike" | "agent" | "patent";
+
+/** The projects with a 3D building on their case study. Home came after the buildings, so it has a drawing instead. */
+export type BuildingId = Exclude<ProjectId, "home">;
 
 export type Theme = { bg: string; ink: string; muted: string; accent: string; panel: string };
 
@@ -13,8 +16,6 @@ export type Project = {
   status: string;
   blurb: string;
   privateRepo: boolean;
-  /** One of Jin's main projects, with a building on the island. The others keep their page, linked from Experience. */
-  onIsland: boolean;
   theme: Theme;
   /** Why Jin built it, shown before everything else. One link inside the text. */
   why?: { before: string; link: { label: string; href: string }; after: string };
@@ -48,7 +49,6 @@ export const projects: Project[] = [
     status: "Personal, 2026 to present",
     blurb: "A team of 12 Claude Code agents that plans, builds and reviews software in isolation, with me approving every merge.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#1a1426", ink: "#ede7f6", muted: "#a99cc2", accent: "#ffb547", panel: "#241c35" },
     built: [
       "One agent leads and hands out the work. The others plan, build test-first, review and open pull requests.",
@@ -78,7 +78,6 @@ export const projects: Project[] = [
     blurb:
       "My personal AI system: a 3D space for building software visually, a tool that teaches me anything I point it at, and a planner that runs my day.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#eef6f5", ink: "#12302e", muted: "#4d6b68", accent: "#12a39a", panel: "#ffffff" },
     built: [
       {
@@ -115,6 +114,32 @@ export const projects: Project[] = [
     ],
   },
   {
+    // Never say it holds every MCP server (it holds one) or that it cut token use (the test missed its target).
+    // Private repo: no link, file path, rules text or folder name.
+    id: "home",
+    slug: "home-repo",
+    name: "Home Repo",
+    introWord: "Home Repo",
+    status: "Personal, built December 2026, in use by four projects",
+    blurb: "One private repo that gives my projects and both of my computers the same AI setup. Each project turns on only what it needs.",
+    privateRepo: true,
+    theme: { bg: "#1c1b19", ink: "#f3f1ec", muted: "#bdb7aa", accent: "#e89a5c", panel: "#262420" },
+    built: [
+      "My AI setup used to live on one PC with no version history, and every project loaded all of it. Now one repo holds the shared rules, 18 skills in three plugins, and a small setup command.",
+      "The guards are code, not instructions. They stop an agent from pushing to main, merging a pull request or changing an approval label without me. If a guard fails, the action is blocked.",
+      "I say \"handoff\" on one computer and \"pickup\" on the other. The ticket carries the work between them.",
+      "When I make the same correction twice in one project, an agent proposes it as a rule, in a pull request that I approve.",
+    ],
+    credit: "The idea follows Matt Pocock's Home Repo pattern. Running it as a plugin marketplace too was my decision. Built with Claude Code under my direction.",
+    numbers: [
+      { value: "397", label: "automated tests, all passing" },
+      { value: "17", label: "merged PRs" },
+      { value: "4", label: "projects connected" },
+      { value: "2", label: "computers sharing one setup" },
+    ],
+    stack: ["Node.js", "Claude Code plugins", "Claude Code hooks", "GitHub", "Linear"],
+  },
+  {
     id: "prolink",
     slug: "pro-link-ai",
     name: "Pro-Link AI",
@@ -122,7 +147,6 @@ export const projects: Project[] = [
     status: "Personal project, in production use",
     blurb: "Golf swing analysis with an AI coaching layer, used by a golf coach in South Korea at least twice a week.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#0f1a24", ink: "#ece9e2", muted: "#8fa3b3", accent: "#3fe0c5", panel: "#182836" },
     built: [
       "A launcher with a state machine (git pull, dependency check, smoke test, service restart, rollback on failure) for zero-downtime private distribution.",
@@ -144,27 +168,42 @@ export const projects: Project[] = [
     ],
   },
   {
+    // The company's whole technology side, as one project (Jin, 2026-12-16). His title is his résumé's: Technology Lead.
+    // Never name the owner, the business's contact details or where its leads come from.
     id: "hitagent",
     slug: "human-in-tech-agent",
-    name: "HITM Agent",
-    introWord: "HITM Agent",
-    status: "In use by the business to email contractors",
+    name: "Human In Tech",
+    introWord: "Human In Tech",
+    status: "Technology Lead, part-time, 2026 to present",
     blurb:
-      "An outreach agent for my family's business, built inside Google Workspace. It scores construction leads and drafts emails, and the owner approves what gets sent.",
+      "My family's business, where I run the whole technology department: the live website, and the outreach agent the business uses to email contractors.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#0f1714", ink: "#e9f3ee", muted: "#93ab9f", accent: "#3ddc84", panel: "#17231e" },
     built: [
-      "Imports construction leads and scores projects with rules the owner can adjust.",
-      "Drafts emails from templates and sends only the ones the owner ticks, under a daily limit.",
-      "The weighted scoring was built by the AI Build Factory.",
-      "There's no AI model inside it yet: AI drafting is planned.",
+      {
+        part: "The website",
+        points: ["I built it and I run it, live, with security headers, consent-gated analytics and structured data for search engines."],
+      },
+      {
+        part: "HITM Agent",
+        points: [
+          "Works inside Google Workspace. It imports construction leads and scores projects with rules the owner can adjust.",
+          "Drafts emails from templates and sends only the ones the owner ticks, under a daily limit.",
+          "The weighted scoring was built by the AI Build Factory.",
+        ],
+      },
+      {
+        part: "The department",
+        points: ["I run its technology on my own, and I run the cold email outreach."],
+      },
     ],
+    goal: "An AI-native business, starting with marketing. There's no AI model inside HITM Agent yet: AI drafting is planned.",
     numbers: [
-      { value: "129", label: "tests" },
-      { value: "15", label: "merged PRs" },
+      { value: "2", label: "systems in use: the website and the agent" },
+      { value: "129", label: "tests on the agent" },
+      { value: "15", label: "merged PRs on the agent" },
     ],
-    stack: ["TypeScript", "Google Apps Script", "Google Workspace", "Gmail"],
+    stack: ["Next.js", "TypeScript", "Tailwind", "Google Apps Script", "Google Workspace", "Gmail"],
   },
   {
     id: "sweep",
@@ -174,7 +213,6 @@ export const projects: Project[] = [
     status: "Personal, in daily use since October 2026",
     blurb: "A fleet of security agents that watches my GitHub repos, PC, Wi-Fi, live sites and AI agent permissions.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#fff8ee", ink: "#2a1d10", muted: "#6f5a45", accent: "#d9480f", panel: "#ffffff" },
     why: {
       before: "Security worried me from the first agents I built. Then came agent swarms, the ",
@@ -205,7 +243,6 @@ export const projects: Project[] = [
     status: "Personal prototype",
     blurb: "A fantasy basketball draft room for Yahoo 9-category leagues: a draft board, punt builds and live pick advice.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#0e1630", ink: "#eef1fb", muted: "#9aa6c8", accent: "#ff8a3d", panel: "#18224a" },
     built: [
       "A draft board, punt builds and live pick advice for Yahoo 9-category leagues.",
@@ -223,7 +260,6 @@ export const projects: Project[] = [
     status: "Research · Georgia Tech CSE 6242 team project, 2026",
     blurb: "Research for my M.S. in Analytics at Georgia Tech: forecasting Citi Bike demand across New York from public bike, subway, weather and bike-route data.",
     privateRepo: true,
-    onIsland: true,
     theme: { bg: "#f2f5fb", ink: "#14213d", muted: "#4f5b7a", accent: "#2a6df4", panel: "#ffffff" },
     built: [
       "A Python data pipeline turning public Citi Bike, MTA subway, weather and bike-route data into an H3 cell-by-hour panel with external features, under a fixed data contract.",
@@ -241,7 +277,6 @@ export const projects: Project[] = [
     status: "Wells Fargo, in production",
     blurb: "A production Claude API agent that generates, validates and self-heals Playwright test scripts.",
     privateRepo: false,
-    onIsland: false,
     theme: { bg: "#f4f2ff", ink: "#1f1640", muted: "#5b5280", accent: "#7c5cff", panel: "#ffffff" },
     built: [
       "Designed the agent: it generates Playwright test scripts, validates them, and self-heals them when they break.",
@@ -259,7 +294,6 @@ export const projects: Project[] = [
     status: "Co-inventor, granted November 2025",
     blurb: "System and Method for Securing Financial Entity Networks.",
     privateRepo: false,
-    onIsland: false,
     theme: { bg: "#14161a", ink: "#f1ede4", muted: "#a59f92", accent: "#e3b341", panel: "#1e2127" },
     built: [
       "Identified an architectural gap in enterprise financial network security.",
@@ -275,5 +309,3 @@ export const projects: Project[] = [
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
 export const byId = (id: ProjectId) => projects.find((p) => p.id === id)!;
 
-/** Jin's main projects, in his résumé's order: the buildings and the chip row. */
-export const islandProjects = projects.filter((p) => p.onIsland);

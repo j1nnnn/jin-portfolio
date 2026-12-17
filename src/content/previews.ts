@@ -10,8 +10,8 @@ export const PREVIEW_SIZE = { width: 1200, height: 630 };
 export type Preview = { file: string; title: string; byline: boolean; bg: string; ink: string; accent: string };
 
 export const previews: Preview[] = [
-  // The island home's sky and ink.
-  { file: "home.png", title: site.name, byline: false, bg: "#cfe3f3", ink: "#1d2a35", accent: "#3d5afe" },
+  // The home page's ink.
+  { file: "home.png", title: site.name, byline: false, bg: "#1c1b19", ink: "#f3f1ec", accent: "#e89a5c" },
   ...projects.map((p) => ({ file: `${p.slug}.png`, title: p.name, byline: true, ...p.theme })),
 ];
 

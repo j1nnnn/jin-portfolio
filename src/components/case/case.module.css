@@ -347,3 +347,10 @@
   line-height: 1.5;
   color: var(--muted);
 }
+
+/* The project's working drawings, between its hero and its facts. */
+.drawings {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}

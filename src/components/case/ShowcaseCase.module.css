@@ -19,6 +19,11 @@
   z-index: 1;
 }
 
+/* A drawing in the model's place needs the wider half. */
+.hero:has(figure) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
 .model {
   position: relative;
   z-index: 1;
@@ -128,8 +133,9 @@
 }
 
 @media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
+  .hero,
+  .hero:has(figure) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .model {
     height: 46vh;

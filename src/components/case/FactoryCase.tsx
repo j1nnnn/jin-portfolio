@@ -2,6 +2,7 @@ import { preload } from "react-dom";
 import { ContactSection } from "@/components/ContactSection";
 import type { Project } from "@/content/projects";
 import { BASE_PATH } from "@/content/site";
+import { FactoryDrawings } from "@/components/helm/Drawings";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { FactoryGraph, FactoryRun } from "./FactoryLive";
 import c from "./case.module.css";
@@ -39,6 +40,9 @@ export function FactoryCase({ project }: { project: Project }) {
           <FactoryRun />
         </section>
         <div className={s.factsWrap}>
+          <div className={c.drawings}>
+            <FactoryDrawings />
+          </div>
           <CaseFacts project={project} />
           <ContactSection />
           <NextProject project={project} />

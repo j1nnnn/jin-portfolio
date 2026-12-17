@@ -35,7 +35,7 @@ describe("case study page", () => {
     expect(within(numbers).getByText("isolation checks passed")).toBeInTheDocument();
 
     expect(within(screen.getByRole("region", { name: "Stack" })).getByText("Docker Sandboxes")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← Back to the island" })).toHaveAttribute("href", "/?focus=software-factory");
+    expect(screen.getByRole("link", { name: "← Back home" })).toHaveAttribute("href", "/#work");
   });
 
   it("says a private project's code is private, and offers no link to it", async () => {
@@ -115,7 +115,7 @@ describe("the names on Jin's résumé", () => {
   it.each([
     ["software-factory", "AI Build Factory"],
     ["jepa", "Builder's Helm"],
-    ["human-in-tech-agent", "HITM Agent"],
+    ["human-in-tech-agent", "Human In Tech"],
     ["security-sweep", "Defense Force"],
   ])("opens /work/%s under the name %s", async (slug, name) => {
     await visit(slug);
@@ -202,10 +202,10 @@ describe("the navigation bar", () => {
       const bar = screen.getByRole("navigation", { name: "Site" });
       expect(within(bar).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
         ["Work", "/#work"],
-        ["About", "/#about"],
         ["Experience", "/#experience"],
         ["Skills", "/#skills"],
-        ["Projects", "/#projects"],
+        ["About", "/#about"],
+        ["Services", "/#services"],
         ["Contact", "/#contact"],
       ]);
       expect(within(bar).getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");

@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-// Procedural low-poly buildings, one per featured project (ADR 0002). Shared by the island and
+// Procedural low-poly buildings, one per featured project (ADR 0002), for
 // the case-study heroes. `reduced` freezes every idle animation.
 
 export const WALL = "#fbfbf8";

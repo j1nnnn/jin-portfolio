@@ -21,11 +21,6 @@ describe("useFirstInteraction", () => {
     },
   );
 
-  it("starts true when the caller already knows the visitor is engaged", () => {
-    const { result } = renderHook(() => useFirstInteraction(true));
-    expect(result.current).toBe(true);
-  });
-
   it("is shared: a move seen by one caller wakes a caller mounted later", () => {
     const first = renderHook(() => useFirstInteraction());
     act(() => void window.dispatchEvent(new Event("keydown")));

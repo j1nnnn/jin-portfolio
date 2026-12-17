@@ -1,4 +1,5 @@
 import { ContactSection } from "@/components/ContactSection";
+import { HomeDrawing, HumanInTechDrawings } from "@/components/helm/Drawings";
 import type { Project } from "@/content/projects";
 import { CaseFacts, CaseHeader, NextProject } from "./CaseParts";
 import { PatentShader, ShowcaseModel } from "./ShowcaseHero";
@@ -6,8 +7,8 @@ import c from "./case.module.css";
 import s from "./ShowcaseCase.module.css";
 
 /**
- * Every case study but Pro-Link AI and the AI Build Factory (ADR 0002). Each opens on its own building
- * from the island, enlarged and turning, in that project's colours. The patent sits on a
+ * Every case study but Pro-Link AI and the AI Build Factory (ADR 0002). Each opens on its own building,
+ * enlarged and turning, in that project's colours. The patent sits on a
  * liquid-metal shader, a Rune-inspired effect.
  */
 export function ShowcaseCase({ project }: { project: Project }) {
@@ -25,8 +26,10 @@ export function ShowcaseCase({ project }: { project: Project }) {
             </h1>
             <p className={c.lede}>{project.blurb}</p>
           </div>
-          <ShowcaseModel id={project.id} ground={project.theme.panel} />
+          {/* Newer than the buildings, so it has none: its drawing stands in. */}
+          {project.id === "home" ? <HomeDrawing /> : <ShowcaseModel id={project.id} ground={project.theme.panel} />}
         </section>
+        {project.id === "hitagent" && <div className={c.drawings}><HumanInTechDrawings /></div>}
         {project.id === "agent" && <AgentLoop />}
         {/* A co-invented patent and a team project: name Jin's share, never the whole work. */}
         <CaseFacts project={project} builtTitle={project.id === "patent" || project.id === "citibike" ? "My part" : "What I built"} />
