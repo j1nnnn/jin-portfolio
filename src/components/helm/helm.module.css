@@ -150,7 +150,7 @@
   .identity { margin-top: 12px; font-size: 16px; }
   .say { top: auto; bottom: 74px; width: calc(100% - 32px); transform: translateY(14px); }
   .say[data-on] { transform: none; }
-  .open .say::before { content: ""; position: absolute; z-index: -1; inset: -56px 0 -80px; background: linear-gradient(transparent, var(--h-bg) 56px); }
+  .open .say::before, .crewOpen .say::before { content: ""; position: absolute; z-index: -1; inset: -56px 0 -80px; background: linear-gradient(transparent, var(--h-bg) 56px); }
   .say p { margin-top: 10px; font-size: 16px; }
   .web .say { bottom: auto; top: 76px; }
   .ticks { bottom: 26px; }
@@ -176,6 +176,34 @@
   .role header { margin: -20px -20px 16px; padding: 9px 20px; }
   .role li { font-size: 15px; }
 }
+
+/* A project page's bar (CaseNav). */
+.nav { position: fixed; z-index: 5; inset: 0 0 auto 0; display: flex; align-items: center; gap: 28px; padding: 12px clamp(16px, 4vw, 56px); background: color-mix(in srgb, var(--h-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--h-hair); font-size: 15px; font-weight: 500; }
+.nav a { text-decoration: none; padding: 8px 0; }
+.nav a:hover { color: var(--h-acc); }
+.links { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.links a { display: block; }
+.menu { display: none; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.menu:hover { border-color: var(--h-acc); }
+@media (max-width: 819px) {
+  .nav { gap: 10px; }
+  .links { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; gap: 0; padding: 8px clamp(16px, 4vw, 56px) 16px; background: var(--h-bg); border-bottom: 1px solid var(--h-hair); }
+  .links[data-open] { display: flex; }
+  .links a { padding: 11px 0; font-size: 17px; }
+  .menu { display: flex; min-height: 44px; }
+}
+@media (scripting: none) {
+  .menu { display: none; }
+  .links { display: flex; position: static; flex-flow: row wrap; padding: 0; gap: 4px 18px; border: 0; }
+}
+
+/* The AI Build Factory's page (CrewStage, LiveCrew). */
+.crewOpen { height: 820svh; }
+/* The engine before it's live, in the live one's place and size (LiveCrew's `hero`). */
+.crewStill { position: absolute; z-index: -1; left: 72%; top: 50svh; width: min(82.35svh, 51.4vw); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("./stills/crew-ink.webp") center / contain no-repeat; transition: opacity 0.25s; pointer-events: none; }
+.crewStill[data-gone] { opacity: 0; }
+:global([data-look="paper"]) .crewStill { background-image: url("./stills/crew-paper.webp"); }
+.root .say .count { margin-top: 8px; color: var(--h-acc); font-weight: 600; }
 
 /* Steering (HelmNav, HelmWheel). --course is the page's place among its eight stops, set on every scroll. */
 .helmNav { --course: 0; --step: 45deg; font-weight: 500; }
@@ -244,6 +272,7 @@
   .root .revs { padding-bottom: 118px; }
 }
 @media (max-width: 819px) {
+  .crewStill { left: 50%; top: 33svh; width: 88.3vw; }
   .dock { --r: 124px; bottom: calc(var(--r) * -1.5); }
   .dock[data-open] { --r: 98px; transform: translateY(calc(var(--r) * -1.5 - 88px)); }
   .dock[data-open] .stops li { transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 40px)); }
@@ -263,9 +292,9 @@
 
 /* No JavaScript: nothing scrolls the parts past, so they stand one under another. */
 @media (scripting: none) {
-  .open, .web { height: auto; }
-  .open .stage, .web .stage { position: static; height: auto; padding: 40px clamp(16px, 5vw, 76px); }
-  .open .say, .web .say { position: static; width: auto; max-width: 620px; margin-bottom: 36px; opacity: 1; transform: none; }
+  .open, .web, .crewOpen { height: auto; }
+  .open .stage, .web .stage, .crewOpen .stage { position: static; height: auto; padding: 40px clamp(16px, 5vw, 76px); }
+  .open .say, .web .say, .crewOpen .say { position: static; width: auto; max-width: 620px; margin-bottom: 36px; opacity: 1; transform: none; }
   .ticks, .cue, .look, .dockWheel, .take { display: none; }
   .root .dock { position: static; width: auto; height: auto; margin: 0; padding: 72px clamp(16px, 5vw, 76px) 0; transform: none; }
   .dock::before { display: none; }

@@ -12,6 +12,7 @@ import s from "./case.module.css";
  */
 export function CaseStudy({ slug }: { slug: string }) {
   const project = bySlug(slug)!;
+  if (project.id === "factory") return <FactoryCase project={project} />; // already in the blueprint look
   const t = project.theme;
 
   return (
@@ -22,8 +23,7 @@ export function CaseStudy({ slug }: { slug: string }) {
       <SiteNav />
       <CaseIntro key={slug} word={project.introWord} bg={t.bg} color={t.accent} />
       {project.id === "prolink" && <ProLinkCase project={project} />}
-      {project.id === "factory" && <FactoryCase project={project} />}
-      {project.id !== "prolink" && project.id !== "factory" && <ShowcaseCase project={project} />}
+      {project.id !== "prolink" && <ShowcaseCase project={project} />}
     </div>
   );
 }

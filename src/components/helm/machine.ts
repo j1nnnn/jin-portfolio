@@ -8,7 +8,7 @@ import { APART, HEADINGS } from "./course";
 import { EDGES, NODES, type Detail, type PartId } from "./parts";
 import type { Look } from "./useLook";
 
-const LOOKS: Record<Look, { bg: string; top: string; side: string; dark: string; line: string; accent: string; mint: string }> = {
+export const LOOKS: Record<Look, { bg: string; top: string; side: string; dark: string; line: string; accent: string; mint: string }> = {
   ink: { bg: "#1c1b19", top: "#45413a", side: "#302d28", dark: "#211f1c", line: "#f3f1ec", accent: "#e89a5c", mint: "#8fdcb0" },
   paper: { bg: "#f3efe6", top: "#fffdf8", side: "#e8e1d2", dark: "#cfc6b3", line: "#24211c", accent: "#e0763a", mint: "#6fc596" },
 };
@@ -37,7 +37,7 @@ const TAU = Math.PI * 2;
 
 type Tint = 0 | 1 | 2; // plain, accent, mint
 
-class PartBuilder {
+export class PartBuilder {
   pos: number[] = []; nor: number[] = []; smooth: number[] = []; centre: number[] = []; dir: number[] = []; seed: number[] = []; tint: number[] = []; target: number[] = [];
   lpos: number[] = []; lcentre: number[] = []; ldir: number[] = []; lseed: number[] = []; ltint: number[] = []; ltarget: number[] = [];
   pieces = 0;
@@ -167,24 +167,48 @@ function buildMap(b: PartBuilder, rand: () => number) {
   });
 }
 
-function buildCrew(b: PartBuilder) {
+export function crewCore(b: PartBuilder) {
   ring(b, 0.55, 0.92, 0, 0.5, 12, 0.02, 0, 2);
   ring(b, 0.62, 0.85, 0.29, 0.08, 12, 0.06, 0, 2);
   b.add(new THREE.IcosahedronGeometry(0.4, 0), at(0, 0, 0), 1, 10);
-  // Twelve cylinders, like a radial engine: one per agent. The first is the lead.
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU + Math.PI / 2;
-    const t: Tint = i === 0 ? 1 : 0;
-    b.add(cyl(0.15, 0.5, 14), radial(a, 1.16), t, 40);
-    for (let k = 0; k < 4; k++) b.add(cyl(0.21, 0.035, 14), radial(a, 1.06 + k * 0.09), t, 40);
-    b.add(cyl(0.2, 0.14, 8, 0.15), radial(a, 1.48), t);
-    b.add(cyl(0.05, 0.16, 8), radial(a, 1.62), t);
-    b.add(cyl(0.03, 0.62, 6), radial(a + 0.11, 1.15, 0.2));
+}
+/** One agent: a cylinder of the engine. The first is the lead. */
+export function crewAgent(b: PartBuilder, i: number) {
+  const a = (i / 12) * TAU + Math.PI / 2;
+  const t: Tint = i === 0 ? 1 : 0;
+  b.add(cyl(0.15, 0.5, 14), radial(a, 1.16), t, 40);
+  for (let k = 0; k < 4; k++) b.add(cyl(0.21, 0.035, 14), radial(a, 1.06 + k * 0.09), t, 40);
+  b.add(cyl(0.2, 0.14, 8, 0.15), radial(a, 1.48), t);
+  b.add(cyl(0.05, 0.16, 8), radial(a, 1.62), t);
+  b.add(cyl(0.03, 0.62, 6), radial(a + 0.11, 1.15, 0.2));
+}
+/** The rail round a team of n agents, starting at agent `from`. */
+export function crewRail(b: PartBuilder, from: number, n: number) {
+  b.add(sector(1.76, 1.84, ((from - 0.4) / 12) * TAU + Math.PI / 2, ((from + n - 0.6) / 12) * TAU + Math.PI / 2, 0.16, n * 4), at(0, 0, 0), from ? 0 : 1);
+}
+/** The wall round the crew on its own page: three courses of bricks, with four locks. */
+export function crewWall(b: PartBuilder) {
+  for (let y = 0; y < 3; y++) {
+    for (let i = 0; i < 28; i++) {
+      const a = ((i + (y % 2) * 0.5) / 28) * TAU;
+      b.add(sector(2.12, 2.34, a, a + (TAU / 28) * 0.93, 0.2, 2), at(0, 0, (y - 1) * 0.23), (i * 5 + y * 3) % 31 === 0 ? 1 : 0);
+    }
   }
-  // A rail round each crew, so the twelve read as six teams: lead, plan, build, review, improve, ship.
+  for (let i = 0; i < 4; i++) {
+    const a = ((i + 0.5) / 4) * TAU;
+    b.add(box(0.34, 0.34, 0.2), at(Math.cos(a) * 2.23, Math.sin(a) * 2.23, 0.45, a), 2);
+    b.add(cyl(0.06, 0.12, 12), axial(Math.cos(a) * 2.23, Math.sin(a) * 2.23, 0.58), 0);
+  }
+}
+
+function buildCrew(b: PartBuilder) {
+  crewCore(b);
+  // Twelve cylinders, like a radial engine: one per agent.
+  for (let i = 0; i < 12; i++) crewAgent(b, i);
+  // A rail round each team, so the twelve read as six: lead, plan, build, review, improve, ship.
   let from = 0;
   for (const n of [1, 2, 3, 2, 2, 2]) {
-    b.add(sector(1.76, 1.84, ((from - 0.4) / 12) * TAU + Math.PI / 2, ((from + n - 0.6) / 12) * TAU + Math.PI / 2, 0.16, n * 4), at(0, 0, 0), from ? 0 : 1);
+    crewRail(b, from, n);
     from += n;
   }
 }
@@ -222,7 +246,7 @@ function buildKeel(b: PartBuilder) {
   for (let i = 0; i < 3; i++) b.add(box(0.34, 0.05, 0.03), at(Math.cos(((45 + i * 120) * Math.PI) / 180) * 0.38, Math.sin(((45 + i * 120) * Math.PI) / 180) * 0.38, 0.085, ((45 + i * 120) * Math.PI) / 180), 1);
 }
 
-function buildGate(b: PartBuilder) {
+export function buildGate(b: PartBuilder) {
   ring(b, 1.28, 1.6, 0, 0.24, 8, 0.03, 0, 6);
   // Iris blades that only open for the mint seal in the middle: my approval.
   for (let i = 0; i < 8; i++) b.add(sector(0.46, 1.3, (i / 8) * TAU, ((i + 0.86) / 8) * TAU, 0.07, 3), at(0, 0, (i % 2) * 0.05));
@@ -308,7 +332,7 @@ const MOVE = /* glsl */ `
     return vec4(mix(c0.xyz, node.xyz, w) + arc + qs, 1.);
   }`;
 
-function materials() {
+export function materials() {
   const shared = {
     uScatter: { value: 0 }, uWeb: { value: 0 }, uTime: { value: 0 }, uWebM: { value: new THREE.Matrix4() },
     uTop: { value: new THREE.Color() }, uSide: { value: new THREE.Color() }, uDark: { value: new THREE.Color() },
