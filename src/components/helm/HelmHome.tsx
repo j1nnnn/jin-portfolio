@@ -144,7 +144,7 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
           <div className={s.heroText}>
             <h2 className={s.endTitle}>Contact</h2>
             <p className={s.lede}>{site.subline}.</p>
-            <ContactActions />
+            <ContactActions services={false} />
           </div>
         </section>
       </main>

@@ -1,6 +1,6 @@
 # Glossary
 
-- **Visitor**: anyone reading the site; usually a recruiter or hiring manager, often on a phone.
+- **Visitor**: anyone reading the site; first of all a business owner with something to build, often on a phone. The site is a product that shows what Jin builds (2026-12-17).
 - **Machine**: the home page's 3D scene, the Builder's Helm drawn like a blueprint. It comes apart, becomes the web and is rebuilt as the visitor scrolls.
 - **Part**: one layer of the machine, standing for real software: the wheel (Builder's Helm), the map, the crew (the AI Build Factory), the wall, the gate, the keel (Home Repo). The stand only holds it up.
 - **Web**: what the machine's pieces turn into after the last part: its software, wired together.
@@ -8,6 +8,7 @@
 - **Plate**: a project or a service as one small model on a drafting sheet. It links to the case study.
 - **Look**: ink (dark mode, the default) or paper (light mode).
 - **Helm**: the home page's navigation, a wheel the visitor steers by: the machine's big wheel on the first page, then a smaller one half below the bottom of the screen.
+- **Ring**: the rails round the big wheel on the first page, one for each stop but the start, with its name beside it. The one the wheel points at is lit, and the machine acts it out: it opens for "How I build", is built again for Experience, and so on.
 - **Stop**: a place the helm can take the visitor: the start, "How I build" and the six sections.
 - **Course**: where the page is among its stops, as one number. Scrolling changes it and turns the helm; turning the helm changes it and scrolls.
 - **Sail**: to glide to a stop through everything on the way. Any move of the visitor's own ends it.
@@ -24,7 +25,7 @@
 - **Case study**: a featured project's own page at `/work/<slug>`.
 - **Theme**: a case study's colours, type and signature visual.
 - **Particle intro**: the title page that opens every case study: particles form the project's name, then burst to reveal the page. Drawn on a 2D canvas, not WebGL.
-- **Contact actions**: the three ways to reach Jin: Email, Download résumé, Book a call.
+- **Contact actions**: the ways on to Jin: Email, What I can build for you, Book a call (once there's a booking link) and Copy email address. The résumé is one link, in About.
 - **Reduced-motion mode**: the calm version, shown only when the visitor asks for it with `?motion=reduced` (remembered for the tab), never because of the OS motion setting (ADR 0003): no particle intro, no 3D animation, no scroll-driven motion, content in its final state.
 - **Deploy guard**: the check that runs over the built site before every deploy (pages exist, link previews present, links resolve, no phone number or blocked internal name).
 - **Blocked-name list**: the local, uncommitted list of internal names the deploy guard refuses to publish.

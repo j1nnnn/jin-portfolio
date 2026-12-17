@@ -8,8 +8,17 @@ import { SECTIONS } from "@/content/sections";
 export const STOPS = [{ id: "top", label: "Start" }, { id: "how", label: "How I build" }, ...SECTIONS] as const;
 const LAST = STOPS.length - 1;
 
-/** What the visitor is pointing the big wheel at on the first page: a stop, or a free angle while they drag it. */
-export const aim: { stop: number | null; turn: number | null } = { stop: null, turn: null };
+/**
+ * What the first page's big wheel and the 3D behind it tell each other. The visitor points the wheel at a stop, or
+ * drags it to a free angle; while they're at it (`held`), the machine acts out the stop. Each frame the machine says
+ * where the ring's names belong, in pixels of the screen, and how much of them to show; `railAt` answers which rail is
+ * under a spot on the screen, or -1.
+ */
+export const aim: {
+  stop: number | null; turn: number | null; held: boolean;
+  place: ((at: { x: number; y: number }[], show: number) => void) | null;
+  railAt: ((x: number, y: number) => number) | null;
+} = { stop: null, turn: null, held: false, place: null, railAt: null };
 
 const tops = () => {
   const most = document.documentElement.scrollHeight - window.innerHeight;
@@ -76,7 +85,25 @@ export function sailTo(i: number, reduced: boolean) {
   raf = requestAnimationFrame(tick);
 }
 
+const THERE: Record<Exclude<(typeof STOPS)[number]["id"], "top">, string> = {
+  how: "The two systems behind my projects, taken apart",
+  work: "AI Build Factory, Pro-Link AI, Human In Tech and more",
+  experience: "What each role added to the machine",
+  skills: "Every one backed by real work",
+  about: "Who's at the helm",
+  services: "What I can build for you",
+  contact: "Tell me what you need built",
+};
+/** Degrees from one heading to the next. */
+export const APART = 220 / (STOPS.length - 2);
 /** The headings round the big wheel, in degrees from the right, anticlockwise: an arc that leaves room for the stand. */
-export const HEADINGS = STOPS.slice(1).map((s, i, all) => ({ ...s, stop: i + 1, deg: 200 - (220 / (all.length - 1)) * i }));
+export const HEADINGS = STOPS.slice(1).map((s, i) => ({ ...s, stop: i + 1, deg: 200 - APART * i, there: THERE[s.id as keyof typeof THERE] }));
 /** The wheel's one orange handle sits here when the wheel is straight. */
 export const KING = 67.5;
+
+/** The heading nearest to a turn of the big wheel, and the turn with a notch at each heading: it clings there, then lets go. */
+export function notch(turn: number): { i: number; turn: number } {
+  const i = Math.min(HEADINGS.length - 1, Math.max(0, Math.round((HEADINGS[0].deg - KING - turn) / APART)));
+  const there = HEADINGS[i].deg - KING, off = turn - there, half = APART / 2;
+  return { i, turn: there + Math.sign(off) * half * (Math.abs(off) / half) ** 1.7 };
+}

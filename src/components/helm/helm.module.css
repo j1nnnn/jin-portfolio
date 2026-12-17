@@ -133,6 +133,7 @@
 .bom dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--h-mut); }
 
 .about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.about a { color: var(--h-acc); font-weight: 600; text-underline-offset: 4px; }
 .about p { max-width: 40em; color: var(--h-mut); margin: 20px 0 0; }
 .block { border: 1px solid var(--h-hair); background: var(--h-card); padding: 26px 28px; }
 .block ul { margin: 24px 0 0; padding: 18px 0 0; border-top: 1px solid var(--h-hair); list-style: none; font-size: 15px; }
@@ -212,24 +213,32 @@
 
 /* The big wheel on the first page, in the same box as its still. */
 .take { position: absolute; left: 72%; top: 45svh; width: min(80.2svh, 50vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
-.takeHold { position: absolute; inset: 12%; border-radius: 50%; cursor: grab; touch-action: pan-y; }
+.takeHold { position: absolute; left: 45.2%; top: 51.1%; width: 88%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; cursor: grab; touch-action: pan-y; }
+.take[data-rail] .takeHold { cursor: pointer; }
 .take[data-turning] .takeHold { cursor: grabbing; }
-.take ul { list-style: none; margin: 0; padding: 0; }
+.take ul { list-style: none; margin: 0; padding: 0; opacity: var(--show, 1); }
 .take li { position: absolute; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
 .take li[data-side="left"] { justify-content: flex-end; }
 .take li[data-side="right"] { justify-content: flex-start; }
-.root .take a { padding: 8px 6px; border-radius: 4px; font-size: 16px; font-weight: 500; white-space: nowrap; text-decoration: none; color: var(--h-mut); transition: color 0.2s, font-size 0.2s; }
-.root .take li[data-on] a { color: var(--h-acc); font-size: 20px; font-weight: 700; }
+.take li[data-side="mid"] { align-items: flex-end; }
+.root .take li[data-side="mid"] a { padding-bottom: 0; }
+.root .take a { padding: 10px 8px; border-radius: 4px; font-size: 17px; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--h-ink); transition: color 0.2s; }
+.root .take li[data-on] a { color: var(--h-acc); }
+/* What's at the place the wheel points to, under the machine. */
+.root .reading { position: absolute; left: 45.2%; top: 99.5%; display: grid; justify-items: center; gap: 2px; margin: 0; transform: translateX(-50%); text-align: center; text-wrap: nowrap; pointer-events: none; opacity: var(--show, 1); }
+.reading b { font: 800 22px/1.2 var(--font-archivo), sans-serif; color: var(--h-acc); }
+.reading span { font-size: 15px; color: var(--h-mut); }
 
+@media (min-width: 1240px) { .heroText { width: min(480px, 41%); } }
 @media (min-width: 1100px) {
   /* The big wheel is the helm on the first page; the one in your hands rises as you leave it. */
   .helmNav[data-start] .dock:not([data-open]) { transform: translateY(150px); }
 }
 @media (max-width: 1099px) {
-  /* No room round the big wheel for its names: the one it points at shows while it's turned, and the small helm is up from the start. */
-  .take ul { position: absolute; left: 50%; bottom: -1%; }
-  .take li { display: none; }
-  .take[data-turning] li[data-on] { display: flex; left: 0 !important; top: 0 !important; justify-content: center; }
+  /* No room round the ring for its names: the one it points at shows while it's turned, and the small helm is up from the start. */
+  .take li, .reading span { display: none; }
+  .root .reading { top: 91%; padding: 4px 14px; border-radius: 5px; background: var(--h-bg); opacity: 0; transition: opacity 0.2s; }
+  .root .take:is([data-turning], [data-rail]) .reading { opacity: 1; }
 }
 @media (min-width: 820px) {
   .root .revs { padding-bottom: 118px; }

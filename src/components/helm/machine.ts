@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { APART, HEADINGS } from "./course";
 import { EDGES, NODES, type Detail, type PartId } from "./parts";
 import type { Look } from "./useLook";
 
@@ -21,6 +22,10 @@ export type Pose = {
   spin: number; // extra turn, radians
   /** Where the wheel is turned to, in radians, while it steers the page; null lets it sway. */
   helm: number | null;
+  /** The ring of places round the wheel: how much of it is there, and which one is lit. */
+  ring: { built: number; lit: number };
+  /** How the machine has turned inside its ring to act a place out, in radians, and how far its layers have parted. */
+  view: { yaw: number; pitch: number; parted: number };
   focus: PartId | null;
   /** Where the focused part comes to, and how big: it slides out of the stack like a drawer. */
   near: { x: number; y: number; scale: number };
@@ -239,6 +244,13 @@ function buildStand(b: PartBuilder) {
   b.add(box(0.5, 0.2, 0.06), at(0, -2.2, -0.08), 1);
 }
 
+/** One rail of the ring round the wheel: a place to steer to, with its marks. Round the hub, in the wheel's plane. */
+function ringRail(b: PartBuilder, deg: number) {
+  const a = (d: number) => (d * Math.PI) / 180, half = APART / 2 - 1.3;
+  b.add(sector(2.7, 2.84, a(deg - half), a(deg + half), 0.14, 10), at(0, 0, 0), 1);
+  for (let k = -2; k <= 2; k++) b.add(box(0.028, k ? 0.07 : 0.14, 0.03), radial(a(deg + k * 6.4), k ? 2.645 : 2.63), 1);
+}
+
 /** What the pieces become at each node: a small clean model of the kind of software it is. */
 const NODE_MODELS: Record<string, (b: PartBuilder) => void> = {
   helm(b) {
@@ -358,6 +370,10 @@ export type Machine = {
   /** Screen position, in CSS pixels, of a part's right edge (for its label) and of a web node. */
   partAt: (id: PartId) => { x: number; y: number };
   nodeAt: (id: string) => { x: number; y: number };
+  /** Where each place's name goes, just outside its rail. */
+  namesAt: () => { x: number; y: number }[];
+  /** Which rail of the ring is drawn at a spot on the screen, in CSS pixels, or -1. */
+  railAt: (x: number, y: number) => number;
   size: () => { w: number; h: number; phone: boolean; viewW: number; viewH: number };
   steer: (x: number) => void;
   dispose: () => void;
@@ -443,6 +459,19 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
   const brick = drawn((b) => b.add(box(0.17, 0.09, 0.14)));
   const bricks = Array.from({ length: 44 }, (_, i) => { if (!i) return brick; const c = brick.clone(); scene.add(c); return c; });
 
+  // The ring is in a group of its own: the machine can turn inside it while the names stay put.
+  const ringGroup = new THREE.Group();
+  scene.add(ringGroup);
+  const plain = new THREE.Color(), accent = new THREE.Color();
+  const rails = HEADINGS.map(({ deg }) => {
+    const b = new PartBuilder(rand, still);
+    ringRail(b, deg);
+    const { shared, face, shell, line } = materials(), g = new THREE.Group(), f = b.faces(), l = b.lines();
+    for (const o of [new THREE.Mesh(f, shell), new THREE.Mesh(f, face), new THREE.LineSegments(l, line)]) { o.frustumCulled = false; g.add(o); }
+    ringGroup.add(g);
+    return { g, u: shared, a: THREE.MathUtils.degToRad(deg), lit: -1 };
+  });
+
   const place = new THREE.Vector3();
   const layout = () => {
     // Phones get the web taller than it is wide, under the text.
@@ -489,6 +518,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
     p.project(camera);
     return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
   };
+  const onRing = (a: number, r: number) => toScreen(v.set(Math.cos(a) * r, Math.sin(a) * r, 0.62).applyMatrix4(ringGroup.matrixWorld));
   const mix = THREE.MathUtils.lerp, ss = THREE.MathUtils.smoothstep;
 
   return {
@@ -503,13 +533,27 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
       root.position.set(mix(pose.x, pose.near.x, near), mix(pose.y, pose.near.y - nearZ * Math.sin(1.02) * scale, near), 0);
       root.scale.setScalar(scale);
       // Facing the visitor at first; stood on end, wheel up, once it opens. 60 degrees is the drawings' angle.
-      root.rotation.set(mix(0.12, -1.02, o), mix(-0.5 + steer * 0.18, 0, o), 0, "XYZ");
+      const yaw = -0.5 + steer * 0.18;
+      root.rotation.set(mix(0.12 + pose.view.pitch, -1.02, o), mix(yaw + pose.view.yaw, 0, o), 0, "XYZ");
+      ringGroup.visible = pose.ring.built > 0.01;
+      if (ringGroup.visible) {
+        ringGroup.position.copy(root.position);
+        ringGroup.scale.copy(root.scale);
+        ringGroup.rotation.set(0.12, yaw, 0, "XYZ");
+        rails.forEach((r, i) => {
+          const on = i === pose.ring.lit ? 1 : 0;
+          r.lit = r.lit < 0 || t === 0 ? on : r.lit + (on - r.lit) * Math.min(1, dt * 12);
+          r.g.position.set(Math.cos(r.a) * r.lit * 0.07, Math.sin(r.a) * r.lit * 0.07, 0.62);
+          r.u.uAccent.value.copy(plain).lerp(accent, r.lit);
+          r.u.uScatter.value = 1 - pose.ring.built;
+        });
+      }
       if (o < 0.01 && t > 0) vaultTurn = (vaultTurn + dt * 0.084) % TAU; // it stops where it is once the machine opens
       const home: Record<PartId, number> = { wheel: 0.62, map: 0.3, crew: 0, vault: -0.02, gate: -0.42, keel: -0.68, stand: 0 };
       for (const p of parts) {
         const side = pose.focus ? Math.sign(LIFT[p.id] - LIFT[pose.focus]) : 0;
         apart[p.id] += (side * 1.7 - apart[p.id]) * soft;
-        p.group.position.set(0, 0, p.id === "stand" ? 0 : mix(home[p.id], LIFT[p.id], o) + apart[p.id]);
+        p.group.position.set(0, 0, p.id === "stand" ? 0 : mix(home[p.id] + LIFT[p.id] * 0.34 * pose.view.parted, LIFT[p.id], o) + apart[p.id]);
         p.group.rotation.z = p.id === "stand" ? 0 : mix({ wheel: pose.helm ?? steer * 0.9 + Math.sin(t * 0.35) * 0.16, map: 0, crew: 0, vault: -(vaultTurn > Math.PI ? vaultTurn - TAU : vaultTurn), gate: 0, keel: 0, stand: 0 }[p.id], Math.PI / 4, o) + pose.spin * (p.id === "wheel" ? 1 : 0);
         p.u.uTime.value = t;
         p.u.uScatter.value = 1 - pose.built[p.id] * (p.id === "stand" ? 1 - ss(pose.open, 0, 0.55) : 1);
@@ -518,7 +562,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
         p.u.uDim.value += (dim - p.u.uDim.value) * Math.min(1, dt * 6);
         p.group.visible = p.u.uScatter.value < 0.999;
       }
-      (axis.material as THREE.LineDashedMaterial).opacity = 0.5 * o * (1 - ss(pose.web, 0, 0.3));
+      (axis.material as THREE.LineDashedMaterial).opacity = 0.5 * Math.max(o, pose.view.parted) * (1 - ss(pose.web, 0, 0.3));
       const net = ss(pose.web, 0.65, 1);
       threads.visible = pulses.visible = net > 0.01;
       (threads.material as THREE.LineBasicMaterial).opacity = net * 0.42;
@@ -555,12 +599,15 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
       viewH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       viewW = viewH * camera.aspect;
       phone = w < 820;
-      for (const u of [...parts.map((p) => p.u), nodeMat.shared]) u.uPx.value.set(2 / w, 2 / h);
+      for (const u of [...parts.map((p) => p.u), ...rails.map((r) => r.u), nodeMat.shared]) u.uPx.value.set(2 / w, 2 / h);
       layout();
     },
     look(l) {
       const c = LOOKS[l];
-      for (const u of [...parts.map((p) => p.u), nodeMat.shared]) {
+      plain.set(c.top);
+      accent.set(c.accent);
+      for (const r of rails) r.lit = -1; // its colour is mixed afresh
+      for (const u of [...parts.map((p) => p.u), ...rails.map((r) => r.u), nodeMat.shared]) {
         u.uTop.value.set(c.top); u.uSide.value.set(c.side); u.uDark.value.set(c.dark); u.uLine.value.set(c.line); u.uAccent.value.set(c.accent); u.uMint.value.set(c.mint); u.uBg.value.set(c.bg);
       }
       (axis.material as THREE.LineDashedMaterial).color.set(c.accent);
@@ -587,6 +634,18 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
     nodeAt(id) {
       v.copy(nodePos[nodeIndex.get(id)!]).add(place);
       return toScreen(v);
+    },
+    namesAt() {
+      ringGroup.updateMatrixWorld();
+      return rails.map(({ a }) => onRing(a, 2.98));
+    },
+    railAt(x, y) {
+      if (!ringGroup.visible) return -1;
+      const reach = (0.2 * ringGroup.scale.x * h) / viewH;
+      return rails.findIndex(({ a }) => [-3, -2, -1, 0, 1, 2, 3].some((k) => {
+        const p = onRing(a + k * 0.085, 2.77);
+        return Math.hypot(p.x - x, p.y - y) < reach;
+      }));
     },
     size: () => ({ w, h, phone, viewW, viewH }),
     steer: (x) => { steerTo = x; },

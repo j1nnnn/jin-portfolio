@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { contact } from "@/content/site";
 import { track } from "@/lib/analytics";
 import s from "./ContactActions.module.css";
 
 /** The contact actions, used everywhere the site offers a way to reach Jin. "Book a call" shows only once a
- * booking link is set. */
-export function ContactActions() {
+ * booking link is set. `services` is off where the services have just been read. */
+export function ContactActions({ services = true }: { services?: boolean }) {
   const [copyResult, setCopyResult] = useState<"copied" | "failed" | null>(null);
 
   const copyEmail = async () => {
@@ -26,9 +27,11 @@ export function ContactActions() {
       <a className={s.primary} href={`mailto:${contact.email}`} onClick={() => track("email")}>
         Email
       </a>
-      <a className={s.secondary} href={contact.resumePath} download="Jinwoo_Lim_Resume.pdf" onClick={() => track("resume")}>
-        Download résumé
-      </a>
+      {services && (
+        <Link className={s.secondary} href="/#services" prefetch={false} onClick={() => track("services")}>
+          What I can build for you
+        </Link>
+      )}
       {contact.bookingUrl && (
         <a
           className={s.secondary}

@@ -6,6 +6,7 @@ import { experience, otherProjects, proofLabel, skills } from "@/content/persona
 import { projects } from "@/content/projects";
 import { track } from "@/lib/analytics";
 import { askForCalmVersion, setReducedMotion, takeOffScreen } from "@/test/setup";
+import { aim, notch } from "@/components/helm/course";
 import Home from "./page";
 
 // Boundaries faked for Seam A: the analytics client, and the 3D machine, since WebGL can't run in jsdom.
@@ -51,9 +52,7 @@ describe("home page", () => {
   it("offers ways to reach Jin", () => {
     render(<Home />);
     expect(hero.link("Email")).toHaveAttribute("href", "mailto:devj49i@outlook.com");
-    const resume = hero.link("Download résumé");
-    expect(resume).toHaveAttribute("href", "/resume.pdf");
-    expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf"); // saved under his name, not "resume.pdf"
+    expect(hero.link("What I can build for you")).toHaveAttribute("href", "/#services");
     // No booking link yet: the button stays off until Jin has one.
     expect(screen.queryByRole("link", { name: "Book a call" })).not.toBeInTheDocument();
   });
@@ -69,21 +68,28 @@ describe("home page", () => {
   it("counts which contact action a visitor uses", async () => {
     const user = userEvent.setup();
     render(<Home />);
-    for (const name of ["Email", "Download résumé"]) {
+    for (const name of ["Email", "What I can build for you"]) {
       const link = hero.link(name);
       link.addEventListener("click", (e) => e.preventDefault()); // jsdom can't navigate
       await user.click(link);
     }
     await user.click(hero.copy());
-    expect(vi.mocked(track).mock.calls).toEqual([["email"], ["resume"], ["copy_email"]]);
+    expect(vi.mocked(track).mock.calls).toEqual([["email"], ["services"], ["copy_email"]]);
   });
 
   it("offers the same ways to reach Jin again in the Contact section", () => {
     render(<Home />);
     const contact = region("Contact");
     expect(within(contact).getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:devj49i@outlook.com");
-    expect(within(contact).getByRole("link", { name: "Download résumé" })).toHaveAttribute("href", "/resume.pdf");
     expect(within(contact).getByRole("button", { name: "Copy email address" })).toBeInTheDocument();
+  });
+
+  it("is a site for people with something to build: the résumé is one link, in About", () => {
+    render(<Home />);
+    const resume = screen.getByRole("link", { name: "Download résumé" });
+    expect(region("About")).toContainElement(resume);
+    expect(resume).toHaveAttribute("href", "/resume.pdf");
+    expect(resume).toHaveAttribute("download", "Jinwoo_Lim_Resume.pdf"); // saved under his name, not "resume.pdf"
   });
 
   it("puts its sections in the menu's order", () => {
@@ -545,6 +551,83 @@ describe("the helm", () => {
 });
 
 describe("the first page's big wheel", () => {
+  const names = () => screen.getByRole("list", { name: "Steer to" });
+  const lit = () => [...names().querySelectorAll("[data-on]")].map((li) => li.textContent);
+
+  it("says what's at the place a visitor points it to", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+    expect(lit()).toEqual(["How I build"]);
+    expect(screen.getByText("The two systems behind my projects, taken apart")).toBeInTheDocument();
+
+    await user.hover(within(names()).getByRole("link", { name: "Work" }));
+    expect(lit()).toEqual(["Work"]);
+    expect(screen.getByText("AI Build Factory, Pro-Link AI, Human In Tech and more")).toBeInTheDocument();
+  });
+
+  describe("under the visitor's hand", () => {
+    const sailed = () => window.location.hash;
+    const hold = () => names().previousElementSibling!;
+    // The wheel's box is 1000px across, so its hub is at 452, 511.
+    const at = (deg: number) => ({ clientX: 452 + 200 * Math.cos((deg * Math.PI) / 180), clientY: 511 - 200 * Math.sin((deg * Math.PI) / 180), button: 0, pointerType: "mouse" });
+    beforeEach(() => {
+      askForCalmVersion();
+      vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 1000));
+      HTMLElement.prototype.setPointerCapture ??= () => {};
+    });
+    afterEach(() => {
+      aim.railAt = null;
+      vi.restoreAllMocks();
+    });
+
+    it("goes where it points when it's turned and let go", () => {
+      render(<Home />);
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerMove(hold(), at(50));
+      expect(lit()).toEqual(["Work"]);
+      expect(sailed()).toBe("");
+      fireEvent.pointerUp(hold(), at(50));
+      expect(sailed()).toBe("#work");
+    });
+
+    it("stays put at a tap", () => {
+      render(<Home />);
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerUp(hold(), at(90));
+      expect(sailed()).toBe("");
+    });
+
+    it("goes to the rail a visitor clicks, and forgets it when the mouse moves off", () => {
+      render(<Home />);
+      aim.railAt = () => 4; // the 3D's answer: About's rail
+      fireEvent.pointerMove(hold(), at(17));
+      expect(lit()).toEqual(["About"]);
+      fireEvent.pointerDown(hold(), at(17));
+      fireEvent.pointerUp(hold(), at(17));
+      expect(sailed()).toBe("#about");
+
+      window.history.replaceState(null, "", "/?motion=reduced");
+      aim.railAt = () => -1;
+      fireEvent.pointerLeave(hold());
+      fireEvent.pointerDown(hold(), at(90));
+      fireEvent.pointerUp(hold(), at(90));
+      expect(sailed()).toBe("");
+    });
+  });
+
+  it("clings to each place as it's turned, and lets go half way to the next", () => {
+    // "How I build" is at a turn of 132.5, "Work" 36.7 degrees further round, at 95.8.
+    expect(notch(132.5)).toEqual({ i: 0, turn: 132.5 });
+    const nudged = notch(128.5); // 4 degrees of hand moves the wheel less than 2
+    expect(nudged.i).toBe(0);
+    expect(132.5 - nudged.turn).toBeGreaterThan(0);
+    expect(132.5 - nudged.turn).toBeLessThan(2);
+    expect(notch(115).i).toBe(0);
+    expect(notch(113).i).toBe(1);
+    expect(notch(114.17).turn).toBeCloseTo(114.17, 1); // no jump where one place hands over to the next
+  });
+
   it("has every section round it as a link", () => {
     render(<Home />);
     const names = within(screen.getByRole("list", { name: "Steer to" })).getAllByRole("link");

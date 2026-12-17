@@ -198,15 +198,6 @@
   font-size: 14px;
 }
 
-.private {
-  margin: 0;
-  padding: 14px 18px;
-  border-left: 3px solid var(--accent);
-  background: var(--panel);
-  color: var(--muted);
-  max-width: 68ch;
-}
-
 .external {
   justify-self: start;
   color: var(--accent);

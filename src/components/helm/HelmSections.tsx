@@ -1,5 +1,6 @@
 // The home page's solid sections, rendered on the server: the work, the parts list, services, about.
 import Link from "next/link";
+import { contact } from "@/content/site";
 import { about, otherProjects, otherProjectsHeading, proofLabel, services, servicesHeading, skillGroups, skills, skillsHeading } from "@/content/personal";
 import { byId, type Project, type ProjectId } from "@/content/projects";
 import { FactoryDrawings, HumanInTechDrawings, ProLinkDrawings } from "./Drawings";
@@ -93,6 +94,8 @@ export function AboutPlate() {
         <div>
           <h2>{about.heading}</h2>
           {about.intro.map((p) => <p key={p}>{p}</p>)}
+          {/* The site is for people with something to build, so the résumé is one link here, not a button up front. */}
+          <p><a href={contact.resumePath} download="Jinwoo_Lim_Resume.pdf">Download résumé</a></p>
         </div>
         <div className={s.block}>
           <dl>{about.numbers.map((n) => <div key={n.label}><dt>{n.label}</dt><dd>{n.value}</dd></div>)}</dl>

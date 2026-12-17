@@ -15,7 +15,6 @@ export type Project = {
   introWord: string;
   status: string;
   blurb: string;
-  privateRepo: boolean;
   theme: Theme;
   /** Why Jin built it, shown before everything else. One link inside the text. */
   why?: { before: string; link: { label: string; href: string }; after: string };
@@ -48,7 +47,6 @@ export const projects: Project[] = [
     introWord: "AI Build Factory",
     status: "Personal, 2026 to present",
     blurb: "A team of 12 Claude Code agents that plans, builds and reviews software in isolation, with me approving every merge.",
-    privateRepo: true,
     theme: { bg: "#1a1426", ink: "#ede7f6", muted: "#a99cc2", accent: "#ffb547", panel: "#241c35" },
     built: [
       "One agent leads and hands out the work. The others plan, build test-first, review and open pull requests.",
@@ -77,7 +75,6 @@ export const projects: Project[] = [
     status: "Personal, in daily use since November 2026",
     blurb:
       "My personal AI system: a 3D space for building software visually, a tool that teaches me anything I point it at, and a planner that runs my day.",
-    privateRepo: true,
     theme: { bg: "#eef6f5", ink: "#12302e", muted: "#4d6b68", accent: "#12a39a", panel: "#ffffff" },
     built: [
       {
@@ -122,7 +119,6 @@ export const projects: Project[] = [
     introWord: "Home Repo",
     status: "Personal, built December 2026, in use by four projects",
     blurb: "One private repo that gives my projects and both of my computers the same AI setup. Each project turns on only what it needs.",
-    privateRepo: true,
     theme: { bg: "#1c1b19", ink: "#f3f1ec", muted: "#bdb7aa", accent: "#e89a5c", panel: "#262420" },
     built: [
       "My AI setup used to live on one PC with no version history, and every project loaded all of it. Now one repo holds the shared rules, 18 skills in three plugins, and a small setup command.",
@@ -146,7 +142,6 @@ export const projects: Project[] = [
     introWord: "Pro-Link AI",
     status: "Personal project, in production use",
     blurb: "Golf swing analysis with an AI coaching layer, used by a golf coach in South Korea at least twice a week.",
-    privateRepo: true,
     theme: { bg: "#0f1a24", ink: "#ece9e2", muted: "#8fa3b3", accent: "#3fe0c5", panel: "#182836" },
     built: [
       "A launcher with a state machine (git pull, dependency check, smoke test, service restart, rollback on failure) for zero-downtime private distribution.",
@@ -177,7 +172,6 @@ export const projects: Project[] = [
     status: "Technology Lead, part-time, 2026 to present",
     blurb:
       "My family's business, where I run the whole technology department: the live website, and the outreach agent the business uses to email contractors.",
-    privateRepo: true,
     theme: { bg: "#0f1714", ink: "#e9f3ee", muted: "#93ab9f", accent: "#3ddc84", panel: "#17231e" },
     built: [
       {
@@ -212,7 +206,6 @@ export const projects: Project[] = [
     introWord: "Defense Force",
     status: "Personal, in daily use since October 2026",
     blurb: "A fleet of security agents that watches my GitHub repos, PC, Wi-Fi, live sites and AI agent permissions.",
-    privateRepo: true,
     theme: { bg: "#fff8ee", ink: "#2a1d10", muted: "#6f5a45", accent: "#d9480f", panel: "#ffffff" },
     why: {
       before: "Security worried me from the first agents I built. Then came agent swarms, the ",
@@ -242,7 +235,6 @@ export const projects: Project[] = [
     introWord: "Fantasy Forecast",
     status: "Personal prototype",
     blurb: "A fantasy basketball draft room for Yahoo 9-category leagues: a draft board, punt builds and live pick advice.",
-    privateRepo: true,
     theme: { bg: "#0e1630", ink: "#eef1fb", muted: "#9aa6c8", accent: "#ff8a3d", panel: "#18224a" },
     built: [
       "A draft board, punt builds and live pick advice for Yahoo 9-category leagues.",
@@ -259,7 +251,6 @@ export const projects: Project[] = [
     introWord: "Citi Bike",
     status: "Research · Georgia Tech CSE 6242 team project, 2026",
     blurb: "Research for my M.S. in Analytics at Georgia Tech: forecasting Citi Bike demand across New York from public bike, subway, weather and bike-route data.",
-    privateRepo: true,
     theme: { bg: "#f2f5fb", ink: "#14213d", muted: "#4f5b7a", accent: "#2a6df4", panel: "#ffffff" },
     built: [
       "A Python data pipeline turning public Citi Bike, MTA subway, weather and bike-route data into an H3 cell-by-hour panel with external features, under a fixed data contract.",
@@ -276,7 +267,6 @@ export const projects: Project[] = [
     introWord: "Test Agent",
     status: "Wells Fargo, in production",
     blurb: "A production Claude API agent that generates, validates and self-heals Playwright test scripts.",
-    privateRepo: false,
     theme: { bg: "#f4f2ff", ink: "#1f1640", muted: "#5b5280", accent: "#7c5cff", panel: "#ffffff" },
     built: [
       "Designed the agent: it generates Playwright test scripts, validates them, and self-heals them when they break.",
@@ -293,7 +283,6 @@ export const projects: Project[] = [
     introWord: "Patent",
     status: "Co-inventor, granted November 2025",
     blurb: "System and Method for Securing Financial Entity Networks.",
-    privateRepo: false,
     theme: { bg: "#14161a", ink: "#f1ede4", muted: "#a59f92", accent: "#e3b341", panel: "#1e2127" },
     built: [
       "Identified an architectural gap in enterprise financial network security.",
