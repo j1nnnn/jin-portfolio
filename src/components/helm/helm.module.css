@@ -39,22 +39,15 @@
 .nodeTag { position: absolute; left: 0; top: 0; opacity: 0; padding: 2px 8px; border-radius: 4px; background: color-mix(in srgb, var(--h-bg) 86%, transparent); font-size: 14px; white-space: nowrap; }
 .nodeTag[data-big] { font-size: 17px; font-weight: 600; color: var(--h-acc); }
 
-.nav { position: fixed; z-index: 5; inset: 0 0 auto 0; display: flex; align-items: center; gap: 28px; padding: 12px clamp(16px, 4vw, 56px); background: color-mix(in srgb, var(--h-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--h-hair); font-size: 15px; font-weight: 500; }
-.nav a { text-decoration: none; padding: 8px 0; }
-.nav a:hover { color: var(--h-acc); }
 .brand { font-family: var(--font-archivo), sans-serif; font-weight: 800; margin-right: auto; white-space: nowrap; }
-.links { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
-.links a { display: block; }
-.links a[aria-current] { color: var(--h-acc); }
-.menu, .look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.menu:hover, .look:hover { border-color: var(--h-acc); }
-.menu { display: none; }
+.look { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--h-hair); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.look:hover { border-color: var(--h-acc); }
 .look svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .root main { position: relative; z-index: 2; }
 .root main > section, .section { scroll-margin-top: 56px; }
 .hero { position: relative; overflow-x: clip; min-height: 100svh; display: flex; align-items: center; padding: 88px clamp(16px, 5vw, 76px) 56px; }
-.heroText { width: min(500px, 42%); }
+.heroText { width: min(480px, 37%); }
 .root .heroText h1, .root .endTitle { font-size: clamp(46px, 6.6vw, 96px); font-weight: 900; line-height: 0.94; }
 .identity { margin: 22px 0 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; color: var(--h-acc); }
 .lede { margin: 14px 0 26px; max-width: 34em; color: var(--h-mut); font-size: 18px; }
@@ -147,12 +140,7 @@
 
 @media (max-width: 1100px) { .bom { columns: 2; } .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 819px) {
-  .nav { gap: 10px; }
-  .menu { display: flex; }
-  .menu, .look { min-height: 44px; }
-  .links { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; gap: 0; padding: 8px clamp(16px, 4vw, 56px) 16px; background: var(--h-bg); border-bottom: 1px solid var(--h-hair); }
-  .links[data-open] { display: flex; }
-  .links a { padding: 11px 0; font-size: 17px; }
+  .look { min-height: 44px; }
   .still { left: 50%; top: 24.5svh; width: 94.5vw; background-image: url("./stills/ink-phone.webp"); }
   :global([data-look="paper"]) .still { background-image: url("./stills/paper-phone.webp"); }
   .hero { align-items: flex-end; padding-bottom: 64px; }
@@ -192,17 +180,18 @@
 .helmNav { --course: 0; --step: 45deg; font-weight: 500; }
 .topBar { position: fixed; z-index: 5; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(16px, 4vw, 56px); font-size: 15px; pointer-events: none; }
 .topBar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; background: linear-gradient(var(--h-bg) 45%, transparent); }
-.helmNav[data-start] .topBar::before, .helmNav[data-nav="compass"] .topBar::before { display: none; }
+.helmNav[data-start] .topBar::before { display: none; }
 .topBar > * { pointer-events: auto; }
 .topBar .brand { margin: 0; padding: 8px 0; text-decoration: none; }
 .topBar .look { background: color-mix(in srgb, var(--h-bg) 80%, transparent); }
-.dock, .compass { position: fixed; z-index: 5; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
-.dock:active, .compass:active { cursor: grabbing; }
+.dock { position: fixed; z-index: 5; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.dock:active { cursor: grabbing; }
 .stops { list-style: none; margin: 0; padding: 0; }
 .stops a { flex: none; text-decoration: none; white-space: nowrap; -webkit-user-drag: none; }
-.stops a:hover, .stops a[aria-current] { color: var(--h-acc); }
+.stops a[aria-current] { color: var(--h-acc); }
+@media (hover: hover) { .stops a:hover { color: var(--h-acc); } }
 
-/* A: the helm in your hands, half below the edge of the screen. */
+/* The helm in your hands, half below the edge of the screen. */
 .dock { --r: 150px; left: 50%; bottom: calc(var(--r) * -1.42); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin-left: calc(var(--r) * -1); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .dock::before { content: ""; position: absolute; z-index: -1; inset: -62px -120px 0; background: radial-gradient(closest-side, var(--h-bg) 62%, transparent); pointer-events: none; }
 .dockWheel { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: inherit; transform: rotate(calc(var(--course) * var(--step) * -1)); }
@@ -221,15 +210,6 @@
 .dock[data-open] .stops li { opacity: 1; transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 46px)); }
 .dock[data-open] .stops a { transform: rotate(calc((var(--course) - var(--i)) * var(--step))); }
 
-/* B: a ship's compass strip, sliding under a fixed mark. */
-.compass { --gap: 150px; left: 50%; top: 0; width: min(680px, 56vw); height: 56px; transform: translateX(-50%); overflow: hidden; overflow: clip; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
-.helmNav[data-nav="compass"] .topBar { background: color-mix(in srgb, var(--h-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--h-hair); height: 56px; }
-.compass::after { content: ""; position: absolute; left: 50%; top: 0; margin-left: -7px; border: 7px solid transparent; border-top: 9px solid var(--h-acc); border-bottom: 0; }
-.compass .stops { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(calc(var(--course) * var(--gap) * -1)); background: repeating-linear-gradient(90deg, var(--h-hair) 0 1px, transparent 1px 15px) -1px 100% / 1051px 7px no-repeat; width: 1051px; }
-.compass .stops li { position: absolute; top: 14px; left: calc(var(--i) * var(--gap)); width: 0; display: flex; justify-content: center; }
-.compass .stops a { padding: 4px 8px; font-size: 15px; color: var(--h-mut); }
-.compass .stops a[aria-current] { font-size: 17px; font-weight: 700; color: var(--h-acc); }
-
 /* The big wheel on the first page, in the same box as its still. */
 .take { position: absolute; left: 72%; top: 45svh; width: min(80.2svh, 50vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .takeHold { position: absolute; inset: 12%; border-radius: 50%; cursor: grab; touch-action: pan-y; }
@@ -241,32 +221,30 @@
 .root .take a { padding: 8px 6px; border-radius: 4px; font-size: 16px; font-weight: 500; white-space: nowrap; text-decoration: none; color: var(--h-mut); transition: color 0.2s, font-size 0.2s; }
 .root .take li[data-on] a { color: var(--h-acc); font-size: 20px; font-weight: 700; }
 
-.tryOut { position: fixed; z-index: 6; right: 16px; bottom: 16px; display: flex; gap: 4px; padding: 4px; border-radius: 8px; border: 1px dashed var(--h-hair); background: var(--h-bg); }
-.tryOut button { width: 36px; height: 36px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: 600 15px var(--font-geist), sans-serif; cursor: pointer; }
-.tryOut button[aria-pressed="true"] { background: var(--h-acc); color: var(--h-on-acc); }
-
-@media (min-width: 820px) {
+@media (min-width: 1100px) {
   /* The big wheel is the helm on the first page; the one in your hands rises as you leave it. */
-  .helmNav[data-nav="helm"][data-start] .dock:not([data-open]) { transform: translateY(150px); }
-  .root[data-nav="helm"] .revs { padding-bottom: 118px; }
+  .helmNav[data-start] .dock:not([data-open]) { transform: translateY(150px); }
+}
+@media (max-width: 1099px) {
+  /* No room round the big wheel for its names: the one it points at shows while it's turned, and the small helm is up from the start. */
+  .take ul { position: absolute; left: 50%; bottom: -1%; }
+  .take li { display: none; }
+  .take[data-turning] li[data-on] { display: flex; left: 0 !important; top: 0 !important; justify-content: center; }
+}
+@media (min-width: 820px) {
+  .root .revs { padding-bottom: 118px; }
 }
 @media (max-width: 819px) {
   .dock { --r: 124px; bottom: calc(var(--r) * -1.5); }
   .dock[data-open] { --r: 98px; transform: translateY(calc(var(--r) * -1.5 - 88px)); }
   .dock[data-open] .stops li { transform: rotate(calc((var(--i) - var(--course)) * var(--step))) translateY(calc(var(--r) * -1 - 40px)); }
   .dock .stops a { font-size: 14px; }
-  .root[data-nav="helm"] .say { bottom: 130px; }
-  .root[data-nav="helm"] .web .say { bottom: auto; }
-  .root[data-nav="helm"] .ticks { bottom: 104px; }
-  .root[data-nav="helm"] .hero { padding-bottom: 106px; }
-  .root[data-nav="helm"] .cue { display: none; }
-  .compass { --gap: 118px; top: 56px; width: 100%; height: 48px; background: color-mix(in srgb, var(--h-bg) 90%, transparent); }
-  .compass .stops { background-size: 827px 7px; width: 827px; }
-  .compass .stops li { top: 9px; }
+  .root .say { bottom: 130px; }
+  .root .web .say { bottom: auto; }
+  .root .ticks { bottom: 104px; }
+  .root .hero { padding-bottom: 106px; }
+  .root .cue { display: none; }
   .take { left: 50%; top: 24.5svh; width: 94.5vw; }
-  .take ul { position: absolute; left: 50%; bottom: -1%; }
-  .take li { display: none; }
-  .take[data-turning] li[data-on] { display: flex; left: 0 !important; top: 0 !important; justify-content: center; }
 }
 
 /* No JavaScript: nothing scrolls the parts past, so they stand one under another. */
@@ -274,6 +252,9 @@
   .open, .web { height: auto; }
   .open .stage, .web .stage { position: static; height: auto; padding: 40px clamp(16px, 5vw, 76px); }
   .open .say, .web .say { position: static; width: auto; max-width: 620px; margin-bottom: 36px; opacity: 1; transform: none; }
-  .ticks, .cue, .menu, .look { display: none; }
-  .links { display: flex; position: static; flex-flow: row wrap; padding: 0; gap: 4px 18px; border: 0; }
+  .ticks, .cue, .look, .dockWheel, .take { display: none; }
+  .root .dock { position: static; width: auto; height: auto; margin: 0; padding: 72px clamp(16px, 5vw, 76px) 0; transform: none; }
+  .dock::before { display: none; }
+  .dock .stops { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .dock .stops li[data-far] { position: static; width: auto; height: auto; opacity: 1; transform: none; }
 }

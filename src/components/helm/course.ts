@@ -31,6 +31,13 @@ const scrollFor = (course: number) => {
   return at[i] + (at[i + 1] - at[i]) * (c - i);
 };
 
+/** The turn from one angle to another, in degrees, the short way round. */
+export const shortWay = (from: number, to: number) => ((((to - from + 540) % 360) + 360) % 360) - 180;
+
+/** Whether a click on a stop's link sails there. A new tab, or a link followed by keyboard, is left to the browser: it moves the focus too. */
+export const takesTheHelm = (e: { detail: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }) => e.detail > 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey;
+
+const TAKES_IT_BACK = ["wheel", "touchstart", "pointerdown", "keydown"];
 let stop = () => {};
 /** Puts the page where the helm is, while it's being turned by hand. */
 export const steerTo = (course: number) => {
@@ -48,11 +55,11 @@ export function sailTo(i: number, reduced: boolean) {
   let raf = 0;
   const end = () => {
     cancelAnimationFrame(raf);
-    for (const e of ["wheel", "touchstart", "keydown"]) window.removeEventListener(e, end);
+    for (const e of TAKES_IT_BACK) window.removeEventListener(e, end);
     stop = () => {};
   };
   stop = end;
-  for (const e of ["wheel", "touchstart", "keydown"]) window.addEventListener(e, end, { passive: true });
+  for (const e of TAKES_IT_BACK) window.addEventListener(e, end, { passive: true });
   const tick = (now: number) => {
     const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
     window.scrollTo({ top: from + (to - from) * e, behavior: "instant" });

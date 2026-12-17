@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as Press } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as Press } from "react";
 import { site } from "@/content/site";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { courseNow, sailTo, steerTo, STOPS } from "./course";
+import { courseNow, sailTo, shortWay, steerTo, STOPS, takesTheHelm } from "./course";
 import s from "./helm.module.css";
 import { setLook, useLook } from "./useLook";
 
-export type NavStyle = "helm" | "compass";
 const LAST = STOPS.length - 1;
 const STEP = 360 / STOPS.length; // eight stops, eight handles
 
@@ -29,15 +28,17 @@ function Wheel({ current }: { current: number }) {
 }
 
 /**
- * The home page's navigation: a helm the visitor steers by. It turns as the page scrolls, and turning it
- * (or picking a name) sails the page there. Two looks of one idea: a wheel at the bottom, or a compass strip on top.
+ * The home page's navigation: a helm, half below the bottom of the screen. It turns as the page scrolls, and
+ * turning it (or picking a name) sails the page there. Tapped, or reached by keyboard, it comes up with every stop.
  */
-export function HelmNav({ nav }: { nav: NavStyle }) {
+export function HelmNav() {
   const reduced = useReducedMotion();
   const look = useLook();
+  const listId = useId();
   const bar = useRef<HTMLElement>(null);
   const dial = useRef<HTMLDivElement>(null);
-  const held = useRef<{ x: number; a: number; course: number; moved: boolean } | null>(null);
+  const wheel = useRef<HTMLButtonElement>(null);
+  const held = useRef<{ x: number; y: number; a: number; course: number; moved: boolean } | null>(null);
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(false);
 
@@ -65,25 +66,24 @@ export function HelmNav({ nav }: { nav: NavStyle }) {
       window.removeEventListener("scroll", ask);
       window.removeEventListener("resize", ask);
     };
-  }, [nav]);
+  }, []);
 
   const angle = (e: Press) => {
     const r = dial.current!.getBoundingClientRect();
     return (Math.atan2(e.clientX - (r.left + r.width / 2), r.top + r.height / 2 - e.clientY) * 180) / Math.PI;
   };
-  const press = (e: Press) => { if (e.button === 0) held.current = { x: e.clientX, a: angle(e), course: courseNow(), moved: false }; };
+  const press = (e: Press) => { if (e.button === 0) held.current = { x: e.clientX, y: e.clientY, a: angle(e), course: courseNow(), moved: false }; };
   const turn = (e: Press) => {
     const h = held.current;
     if (!h) return;
     if (!h.moved) {
-      if (Math.abs(e.clientX - h.x) < 5) return;
+      if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < 5) return;
       h.moved = true;
       dial.current!.setPointerCapture(e.pointerId);
     }
-    if (nav === "compass") h.course -= (e.clientX - h.x) / 150;
-    else h.course -= ((((angle(e) - h.a + 540) % 360) + 360) % 360 - 180) / STEP;
-    h.x = e.clientX; h.a = angle(e);
-    h.course = Math.min(LAST, Math.max(0, h.course));
+    const a = angle(e);
+    h.course = Math.min(LAST, Math.max(0, h.course - shortWay(h.a, a) / STEP));
+    h.a = a;
     steerTo(h.course);
   };
   const letGo = () => {
@@ -92,14 +92,18 @@ export function HelmNav({ nav }: { nav: NavStyle }) {
     setTimeout(() => { held.current = null; });
   };
   const follow = (e: MouseEvent, i: number) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!takesTheHelm(e)) return setOpen(false);
     e.preventDefault();
     if (held.current?.moved) return;
     setOpen(false);
     sailTo(i, reduced);
   };
   const keys = (e: KeyboardEvent) => {
-    if (e.key === "Escape") return setOpen(false);
+    if (e.key === "Escape" && open) {
+      wheel.current?.focus();
+      return setOpen(false);
+    }
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by) return;
     e.preventDefault();
@@ -109,7 +113,7 @@ export function HelmNav({ nav }: { nav: NavStyle }) {
   };
 
   return (
-    <nav ref={bar} className={s.helmNav} data-nav={nav} data-start={current === 0 ? "" : undefined} aria-label="Site">
+    <nav ref={bar} className={s.helmNav} data-start={current === 0 ? "" : undefined} aria-label="Site">
       <div className={s.topBar}>
         <a href="#top" className={s.brand} onClick={(e) => follow(e, 0)}>{site.name}</a>
         <button type="button" className={s.look} onClick={() => setLook(look === "paper" ? "ink" : "paper")} aria-label={look === "paper" ? "Switch to dark mode" : "Switch to light mode"}>
@@ -117,9 +121,21 @@ export function HelmNav({ nav }: { nav: NavStyle }) {
           <span>{look === "paper" ? "Dark" : "Light"}</span>
         </button>
       </div>
-      <div ref={dial} className={nav === "helm" ? s.dock : s.compass} data-open={open && nav === "helm" ? "" : undefined} onPointerDown={press} onPointerMove={turn} onPointerUp={letGo} onPointerCancel={letGo} onKeyDown={keys} onDragStart={(e) => e.preventDefault()}>
-        {nav === "helm" && <button type="button" className={s.dockWheel} aria-expanded={open} aria-label="Show every place" onClick={() => !held.current?.moved && setOpen((o) => !o)}><Wheel current={current} /></button>}
-        <ul className={s.stops}>
+      <div
+        ref={dial}
+        className={s.dock}
+        data-open={open ? "" : undefined}
+        onPointerDown={press}
+        onPointerMove={turn}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        onKeyDown={keys}
+        onDragStart={(e) => e.preventDefault()}
+        onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      >
+        <button ref={wheel} type="button" className={s.dockWheel} aria-expanded={open} aria-controls={listId} aria-label="Show every section" onClick={() => !held.current?.moved && setOpen((o) => !o)}><Wheel current={current} /></button>
+        {/* Half the names are below the screen until the helm comes up, so keyboard focus on one brings it up. */}
+        <ul id={listId} className={s.stops} onFocus={(e) => { if (e.target.matches(":focus-visible")) setOpen(true); }}>
           {STOPS.map(({ id, label }, i) => (
             <li key={id} style={{ "--i": i } as React.CSSProperties} data-far={Math.min(Math.abs(i - current), STOPS.length - Math.abs(i - current))}>
               <a href={`#${id}`} aria-current={i === current ? "location" : undefined} onClick={(e) => follow(e, i)}>{label}</a>

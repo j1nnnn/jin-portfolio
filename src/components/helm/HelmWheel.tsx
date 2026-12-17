@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as Press } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { aim, HEADINGS, KING, sailTo } from "./course";
+import { aim, HEADINGS, KING, sailTo, shortWay, takesTheHelm } from "./course";
 import s from "./helm.module.css";
 
 const R = 43.5; // how far out the names sit, in percent of the machine's box
@@ -39,7 +39,7 @@ export function HelmWheel() {
     const f = from.current;
     if (!f) return;
     const a = angle(e);
-    f.turn += ((((a - f.a + 540) % 360) + 360) % 360) - 180;
+    f.turn += shortWay(f.a, a);
     f.turn = Math.min(HEADINGS[0].deg + 14, Math.max(HEADINGS[HEADINGS.length - 1].deg - 14, f.turn + KING)) - KING;
     f.a = a;
     aim.turn = f.turn;
@@ -49,16 +49,16 @@ export function HelmWheel() {
   };
   const letGo = (go: boolean) => {
     if (!from.current) return;
-    const moved = Math.abs((aim.turn ?? 0) - (HEADINGS[at].deg - KING)) < 30;
+    const pointsAtIt = Math.abs((aim.turn ?? 0) - (HEADINGS[at].deg - KING)) < 30;
     from.current = null;
     aim.turn = null;
     setTurning(false);
-    if (go && moved) sailTo(HEADINGS[at].stop, reduced);
+    if (go && pointsAtIt) sailTo(HEADINGS[at].stop, reduced);
   };
   const follow = (e: MouseEvent, i: number) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
     point(i);
+    if (!takesTheHelm(e)) return;
+    e.preventDefault();
     sailTo(HEADINGS[i].stop, reduced);
   };
 

@@ -7,6 +7,10 @@
 - **Drawing**: one of Jin's working blueprints, redrawn live on the site (the team's floor, the pulled-apart layers, the golf course, the outreach line, the hub).
 - **Plate**: a project or a service as one small model on a drafting sheet. It links to the case study.
 - **Look**: ink (dark mode, the default) or paper (light mode).
+- **Helm**: the home page's navigation, a wheel the visitor steers by: the machine's big wheel on the first page, then a smaller one half below the bottom of the screen.
+- **Stop**: a place the helm can take the visitor: the start, "How I build" and the six sections.
+- **Course**: where the page is among its stops, as one number. Scrolling changes it and turns the helm; turning the helm changes it and scrolls.
+- **Sail**: to glide to a stop through everything on the way. Any move of the visitor's own ends it.
 - **Still**: a photo of the machine that stands in for it until the visitor first moves (pointer, touch, key, wheel or scroll); then the live machine takes over.
 - **Case still**: on a case study, a photo of the project's 3D (its building, the patent's liquid metal, Pro-Link AI's swing figure, the AI Build Factory's graph) that stands in for the live 3D until the visitor first moves, like the machine's still.
 - **Building**: a featured project's low-poly model, on its case study. (From the island home, ADR 0002.)

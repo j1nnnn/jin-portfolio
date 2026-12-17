@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import type { ExperienceEntry, ExperienceId } from "@/content/personal";
 import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { HelmNav, type NavStyle } from "./HelmNav";
+import { HelmNav } from "./HelmNav";
 import { HelmWheel } from "./HelmWheel";
 import s from "./helm.module.css";
 import type { Regions } from "./LiveMachine";
@@ -32,9 +32,6 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
   const [live, setLive] = useState(false);
   const [step, setStep] = useState(-1);
   const [role, setRole] = useState(0);
-  // PROTOTYPE: two looks for the navigation, to pick one. ?nav=helm or ?nav=compass.
-  const [nav, setNav] = useState<NavStyle>("helm");
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("nav") === "compass") setNav("compass"); }, []);
 
   useEffect(() => {
     const read = () => {
@@ -61,12 +58,9 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
   const byId = (id: ExperienceId) => roles.find((r) => r.id === id)!;
 
   return (
-    <div className={s.root} data-themed="" data-nav={nav}>
+    <div className={s.root} data-themed="">
       {awake && <LiveMachine regions={regions} step={step} reduced={reduced} onReady={() => setLive(true)} />}
-      <HelmNav nav={nav} />
-      <div className={s.tryOut} role="group" aria-label="Try a navigation">
-        {(["helm", "compass"] as const).map((n, i) => <button key={n} type="button" aria-pressed={nav === n} onClick={() => setNav(n)}>{"AB"[i]}</button>)}
-      </div>
+      <HelmNav />
 
       <main>
         <section id="top" className={s.hero}>

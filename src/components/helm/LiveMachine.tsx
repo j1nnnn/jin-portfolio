@@ -46,7 +46,7 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
     if (!reduced) window.addEventListener("pointermove", onMove, { passive: true });
 
     const t0 = performance.now();
-    let last = t0, raf = 0, spin = 0, drawn = false, helm = 0, pull = 0;
+    let last = t0, raf = 0, spin = 0, drawn = false, helm: number | null = null, pull = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000), t = reduced ? 0 : (now - t0) / 1000;
@@ -82,9 +82,11 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
         // On the first page the wheel points where the visitor does, with a little weight behind it.
         const heading = HEADINGS.find((x) => x.stop === aim.stop);
         const turned = aim.turn ?? (heading ? heading.deg - KING + Math.sin(t * 0.5) * 1.6 : 0);
-        pull += ((turned * Math.PI) / 180 - helm) * (aim.turn === null ? 46 : 260) * dt;
+        const to = (turned * Math.PI) / 180;
+        helm ??= to; // it takes over from the still, which points there already
+        pull += (to - helm) * (aim.turn === null ? 46 : 260) * dt;
         pull *= Math.exp(-(aim.turn === null ? 8 : 26) * dt);
-        helm += reduced ? (turned * Math.PI) / 180 - helm : pull * dt;
+        helm = reduced ? to : helm + pull * dt;
         pose.helm = helm * (1 - o);
         const out = partAt(p);
         const webIn = rWeb.top < vh ? clamp((1 - rWeb.top / vh) * 0.35 + q * 1.5) : 0;
