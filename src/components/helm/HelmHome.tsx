@@ -7,7 +7,8 @@ import { site } from "@/content/site";
 import type { ExperienceEntry, ExperienceId } from "@/content/personal";
 import { useFirstInteraction } from "@/lib/useFirstInteraction";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { HelmNav } from "./HelmNav";
+import { HelmNav, type NavStyle } from "./HelmNav";
+import { HelmWheel } from "./HelmWheel";
 import s from "./helm.module.css";
 import type { Regions } from "./LiveMachine";
 import { partAt, PARTS, progressOfPart, REVS, roleAt, through } from "./parts";
@@ -31,6 +32,9 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
   const [live, setLive] = useState(false);
   const [step, setStep] = useState(-1);
   const [role, setRole] = useState(0);
+  // PROTOTYPE: two looks for the navigation, to pick one. ?nav=helm or ?nav=compass.
+  const [nav, setNav] = useState<NavStyle>("helm");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("nav") === "compass") setNav("compass"); }, []);
 
   useEffect(() => {
     const read = () => {
@@ -57,9 +61,12 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
   const byId = (id: ExperienceId) => roles.find((r) => r.id === id)!;
 
   return (
-    <div className={s.root} data-themed="">
+    <div className={s.root} data-themed="" data-nav={nav}>
       {awake && <LiveMachine regions={regions} step={step} reduced={reduced} onReady={() => setLive(true)} />}
-      <HelmNav />
+      <HelmNav nav={nav} />
+      <div className={s.tryOut} role="group" aria-label="Try a navigation">
+        {(["helm", "compass"] as const).map((n, i) => <button key={n} type="button" aria-pressed={nav === n} onClick={() => setNav(n)}>{"AB"[i]}</button>)}
+      </div>
 
       <main>
         <section id="top" className={s.hero}>
@@ -70,10 +77,11 @@ export function HelmHome({ roles, work, skills, about, services }: { roles: Expe
             <ContactActions />
           </div>
           <div className={s.still} data-gone={live ? "" : undefined} aria-hidden="true" />
-          <p className={s.cue} aria-hidden="true">Scroll to take it apart</p>
+          <HelmWheel />
+          <p className={s.cue} aria-hidden="true">Turn the wheel, or scroll</p>
         </section>
 
-        <section ref={regions.open} className={s.open} aria-label="How I build">
+        <section id="how" ref={regions.open} className={s.open} aria-label="How I build">
           <div className={s.stage}>
             <div className={s.say} data-on={step === -1 ? "" : undefined}>
               <h2>Step inside how I build</h2>

@@ -19,6 +19,8 @@ export type Pose = {
   web: number; // pieces have become the web
   built: Record<PartId, number>; // 1 = in place, 0 = scattered and gone
   spin: number; // extra turn, radians
+  /** Where the wheel is turned to, in radians, while it steers the page; null lets it sway. */
+  helm: number | null;
   focus: PartId | null;
   /** Where the focused part comes to, and how big: it slides out of the stack like a drawer. */
   near: { x: number; y: number; scale: number };
@@ -508,7 +510,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
         const side = pose.focus ? Math.sign(LIFT[p.id] - LIFT[pose.focus]) : 0;
         apart[p.id] += (side * 1.7 - apart[p.id]) * soft;
         p.group.position.set(0, 0, p.id === "stand" ? 0 : mix(home[p.id], LIFT[p.id], o) + apart[p.id]);
-        p.group.rotation.z = p.id === "stand" ? 0 : mix({ wheel: steer * 0.9 + Math.sin(t * 0.35) * 0.16, map: 0, crew: 0, vault: -(vaultTurn > Math.PI ? vaultTurn - TAU : vaultTurn), gate: 0, keel: 0, stand: 0 }[p.id], Math.PI / 4, o) + pose.spin * (p.id === "wheel" ? 1 : 0);
+        p.group.rotation.z = p.id === "stand" ? 0 : mix({ wheel: pose.helm ?? steer * 0.9 + Math.sin(t * 0.35) * 0.16, map: 0, crew: 0, vault: -(vaultTurn > Math.PI ? vaultTurn - TAU : vaultTurn), gate: 0, keel: 0, stand: 0 }[p.id], Math.PI / 4, o) + pose.spin * (p.id === "wheel" ? 1 : 0);
         p.u.uTime.value = t;
         p.u.uScatter.value = 1 - pose.built[p.id] * (p.id === "stand" ? 1 - ss(pose.open, 0, 0.55) : 1);
         p.u.uWeb.value = p.id === "stand" ? 0 : pose.web;

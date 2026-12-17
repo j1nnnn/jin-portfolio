@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import s from "./helm.module.css";
 import { createMachine, type Machine, type Pose } from "./machine";
 import { clamp, DETAILS, NODES, partAt, PARTS, REVS, STACK, through, type PartId } from "./parts";
+import { aim, HEADINGS, KING } from "./course";
 import { useLook } from "./useLook";
 
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -45,7 +46,7 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
     if (!reduced) window.addEventListener("pointermove", onMove, { passive: true });
 
     const t0 = performance.now();
-    let last = t0, raf = 0, spin = 0, drawn = false;
+    let last = t0, raf = 0, spin = 0, drawn = false, helm = 0, pull = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000), t = reduced ? 0 : (now - t0) / 1000;
@@ -60,9 +61,9 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
 
       // The hero's place and size are also the still's, in helm.module.css (.still): change both.
       const hero = phone
-        ? { x: 0, y: H * 0.235, scale: W / 6.6 }
-        : { x: W * 0.23, y: H * 0.05, scale: Math.min(0.94, (W * 0.5) / 5.8) };
-      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, focus: null, near: phone ? { x: 0, y: H * 0.19, scale: W / 5.4 } : { x: W * 0.19, y: -H * 0.01, scale: Math.min(1.16, W / 9.6) }, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
+        ? { x: 0, y: H * 0.255, scale: W / 7.4 }
+        : { x: W * 0.22, y: H * 0.05, scale: Math.min(0.78, W * 0.0715) };
+      const pose: Pose = { ...hero, open: 0, web: 0, spin: 0, helm: null, focus: null, near: phone ? { x: 0, y: H * 0.19, scale: W / 5.4 } : { x: W * 0.19, y: -H * 0.01, scale: Math.min(1.16, W / 9.6) }, built: Object.fromEntries(ALL.map((p) => [p, 1])) as Record<PartId, number> };
       let webShown = 0, tagShown = 0;
 
       if (first) {
@@ -78,6 +79,13 @@ export default function LiveMachine({ regions, step, reduced, onReady }: { regio
         const stack = phone ? { x: -W * 0.16, y: H * 0.17, scale: W / 8.6 } : { x: W * 0.07, y: -H * 0.015, scale: Math.min(0.74, W / 14) };
         pose.open = o;
         pose.x = mix(hero.x, stack.x, o); pose.y = mix(hero.y, stack.y, o); pose.scale = mix(hero.scale, stack.scale, o);
+        // On the first page the wheel points where the visitor does, with a little weight behind it.
+        const heading = HEADINGS.find((x) => x.stop === aim.stop);
+        const turned = aim.turn ?? (heading ? heading.deg - KING + Math.sin(t * 0.5) * 1.6 : 0);
+        pull += ((turned * Math.PI) / 180 - helm) * (aim.turn === null ? 46 : 260) * dt;
+        pull *= Math.exp(-(aim.turn === null ? 8 : 26) * dt);
+        helm += reduced ? (turned * Math.PI) / 180 - helm : pull * dt;
+        pose.helm = helm * (1 - o);
         const out = partAt(p);
         const webIn = rWeb.top < vh ? clamp((1 - rWeb.top / vh) * 0.35 + q * 1.5) : 0;
         pose.web = webIn;
