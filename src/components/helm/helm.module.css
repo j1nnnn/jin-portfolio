@@ -247,6 +247,11 @@
   .take { left: 50%; top: 24.5svh; width: 94.5vw; }
 }
 
+@media (max-width: 359px) {
+  .dock[data-open] { --r: 76px; }
+  .dock .stops a { padding-inline: 6px; }
+}
+
 /* No JavaScript: nothing scrolls the parts past, so they stand one under another. */
 @media (scripting: none) {
   .open, .web { height: auto; }

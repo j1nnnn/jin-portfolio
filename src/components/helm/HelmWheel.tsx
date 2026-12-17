@@ -14,7 +14,7 @@ const R = 43.5; // how far out the names sit, in percent of the machine's box
 export function HelmWheel() {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
-  const from = useRef<{ a: number; turn: number } | null>(null);
+  const from = useRef<{ a: number; turn: number; turned: number } | null>(null);
   const [at, setAt] = useState(0);
   const [turning, setTurning] = useState(false);
 
@@ -31,7 +31,7 @@ export function HelmWheel() {
   const press = (e: Press<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    from.current = { a: angle(e), turn: HEADINGS[at].deg - KING };
+    from.current = { a: angle(e), turn: HEADINGS[at].deg - KING, turned: 0 };
     aim.turn = from.current.turn;
     setTurning(true);
   };
@@ -40,6 +40,7 @@ export function HelmWheel() {
     if (!f) return;
     const a = angle(e);
     f.turn += shortWay(f.a, a);
+    f.turned += Math.abs(shortWay(f.a, a));
     f.turn = Math.min(HEADINGS[0].deg + 14, Math.max(HEADINGS[HEADINGS.length - 1].deg - 14, f.turn + KING)) - KING;
     f.a = a;
     aim.turn = f.turn;
@@ -49,11 +50,11 @@ export function HelmWheel() {
   };
   const letGo = (go: boolean) => {
     if (!from.current) return;
-    const pointsAtIt = Math.abs((aim.turn ?? 0) - (HEADINGS[at].deg - KING)) < 30;
+    const turned = from.current.turned > 4; // a tap only looks at the wheel
     from.current = null;
     aim.turn = null;
     setTurning(false);
-    if (go && pointsAtIt) sailTo(HEADINGS[at].stop, reduced);
+    if (go && turned) sailTo(HEADINGS[at].stop, reduced);
   };
   const follow = (e: MouseEvent, i: number) => {
     point(i);

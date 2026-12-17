@@ -410,6 +410,8 @@ describe("the helm", () => {
     window.dispatchEvent(new Event("scroll"));
   });
 
+  const askForFullMotion = () => window.history.replaceState(null, "", "/");
+
   beforeEach(() => {
     askForCalmVersion();
     vi.spyOn(window, "scrollTo").mockImplementation(((to: ScrollToOptions) => {
@@ -486,6 +488,35 @@ describe("the helm", () => {
     await user.keyboard("{Escape}");
     expect(wheel()).toHaveAttribute("aria-expanded", "false");
     expect(wheel()).toHaveFocus();
+  });
+
+  it("sails there in full motion too, and a second press goes one further", async () => {
+    const user = userEvent.setup();
+    askForFullMotion();
+    render(<Home />);
+    act(() => stop("Start").focus());
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(window.scrollY).toBeLessThan(1000); // on its way, not there at once
+    await vi.waitFor(() => expect(window.scrollY).toBe(2000 - NAV), { timeout: 4000 });
+  });
+
+  it("gives the page back when the visitor scrolls during a sail, or leaves", async () => {
+    const user = userEvent.setup();
+    askForFullMotion();
+    const { unmount } = render(<Home />);
+    const settled = async () => {
+      const y = window.scrollY;
+      await new Promise((r) => setTimeout(r, 100));
+      return window.scrollY === y;
+    };
+    await user.click(stop("Contact"));
+    await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    fireEvent.wheel(window);
+    expect(await settled()).toBe(true);
+    await user.click(stop("Contact"));
+    expect(await settled()).toBe(false);
+    unmount();
+    expect(await settled()).toBe(true);
   });
 
   it("leaves the browser's own Back shortcut alone", async () => {

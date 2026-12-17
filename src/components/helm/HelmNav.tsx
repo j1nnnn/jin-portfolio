@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as Press } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as Press } from "react";
 import { site } from "@/content/site";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { courseNow, sailTo, shortWay, steerTo, STOPS, takesTheHelm } from "./course";
+import { courseNow, dropAnchor, sailTo, shortWay, steerTo, STOPS, takesTheHelm } from "./course";
 import s from "./helm.module.css";
 import { setLook, useLook } from "./useLook";
 
@@ -41,6 +41,9 @@ export function HelmNav() {
   const held = useRef<{ x: number; y: number; a: number; course: number; moved: boolean } | null>(null);
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(false);
+
+  // Before the next page is put at its top, or the sail's last frame would move it.
+  useLayoutEffect(() => dropAnchor, []);
 
   useEffect(() => {
     if (!open) return;
@@ -107,9 +110,11 @@ export function HelmNav() {
     const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by) return;
     e.preventDefault();
-    const to = Math.min(LAST, Math.max(0, current + by));
+    // From the name in focus, so a second press during a sail goes one further.
+    const names = [...dial.current!.querySelectorAll("a")], on = names.findIndex((a) => a === document.activeElement);
+    const to = Math.min(LAST, Math.max(0, (on < 0 ? current : on) + by));
     sailTo(to, reduced);
-    dial.current?.querySelectorAll("a")[to]?.focus({ preventScroll: true });
+    names[to].focus({ preventScroll: true });
   };
 
   return (

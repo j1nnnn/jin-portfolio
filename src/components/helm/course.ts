@@ -39,6 +39,9 @@ export const takesTheHelm = (e: { detail: number; metaKey: boolean; ctrlKey: boo
 
 const TAKES_IT_BACK = ["wheel", "touchstart", "pointerdown", "keydown"];
 let stop = () => {};
+/** Ends any sail under way, for when the page is left. */
+export const dropAnchor = () => stop();
+
 /** Puts the page where the helm is, while it's being turned by hand. */
 export const steerTo = (course: number) => {
   stop();
@@ -51,16 +54,20 @@ export function sailTo(i: number, reduced: boolean) {
   const to = scrollFor(i), from = window.scrollY, far = Math.abs(to - from) / window.innerHeight;
   window.history.replaceState(null, "", i ? `#${STOPS[i].id}` : window.location.pathname + window.location.search);
   if (reduced || far < 0.01) return window.scrollTo({ top: to, behavior: "instant" });
-  const ms = Math.min(2800, 900 + far * 130), t0 = performance.now();
-  let raf = 0;
+  const ms = Math.min(2800, 900 + far * 130);
+  let raf = 0, t0 = 0;
   const end = () => {
     cancelAnimationFrame(raf);
     for (const e of TAKES_IT_BACK) window.removeEventListener(e, end);
     stop = () => {};
   };
   stop = end;
-  for (const e of TAKES_IT_BACK) window.addEventListener(e, end, { passive: true });
   const tick = (now: number) => {
+    if (!t0) {
+      t0 = now;
+      // Only now: the key press that set sail was still on its way up to the window.
+      for (const e of TAKES_IT_BACK) window.addEventListener(e, end, { passive: true });
+    }
     const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
     window.scrollTo({ top: from + (to - from) * e, behavior: "instant" });
     if (k < 1) raf = requestAnimationFrame(tick);
