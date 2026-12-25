@@ -234,7 +234,7 @@ describe("the Experience section", () => {
     scope: "Wealth & Investment Management Technology",
     points: [
       "Building a greenfield investment management platform, touching millions in client assets, that financial advisors use to maintain and reallocate client portfolios.",
-      "Sole architect of the Playwright test-automation framework that is the release gate for a 20-person program: zero critical defects across every production release.",
+      "Sole architect of the Playwright test-automation framework that is the release gate for a 20-person program.",
       "Designed a production Claude API agent that generates, validates and self-heals test scripts, with its evaluation framework and confidence-gated rollouts.",
       "Led a workstream across a US and an India-based team, and acted as Product Owner during the test-automation phase.",
     ],
@@ -369,7 +369,6 @@ describe("the About section", () => {
       ["years shipping production systems", "4+"],
       ["granted US patent", "1"],
       ["top-5 hackathon finishes", "3"],
-      ["critical defects across every release I gated", "0"],
     ]) {
       expect(within(about).getByText(label).nextElementSibling).toHaveTextContent(value);
     }
