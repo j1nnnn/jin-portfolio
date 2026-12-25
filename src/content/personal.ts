@@ -18,7 +18,6 @@ export const about = {
     { value: "4+", label: "years shipping production systems" },
     { value: "1", label: "granted US patent" },
     { value: "3", label: "top-5 hackathon finishes" },
-    { value: "0", label: "critical defects across every release I gated" },
   ],
   beyondTheCode: [
     "M.S. Analytics, AI/ML track, Georgia Tech (in progress)",
@@ -53,7 +52,7 @@ export const experience: ExperienceEntry[] = [
     scope: "Wealth & Investment Management Technology",
     points: [
       "Building a greenfield investment management platform, touching millions in client assets, that financial advisors use to maintain and reallocate client portfolios.",
-      "Sole architect of the Playwright test-automation framework that is the release gate for a 20-person program: zero critical defects across every production release.",
+      "Sole architect of the Playwright test-automation framework that is the release gate for a 20-person program.",
       "Designed a production Claude API agent that generates, validates and self-heals test scripts, with its evaluation framework and confidence-gated rollouts.",
       "Led a workstream across a US and an India-based team, and acted as Product Owner during the test-automation phase.",
     ],
